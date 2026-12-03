@@ -3,8 +3,7 @@ function onOpen() {
 
   // Навигация и поиск
   ui.createMenu('ПОИСК')
-    .addItem('Найти расчёт или документ', 'showRentDashboard')
-    .addItem('Открыть ГЛАВНУЮ', 'openHomeSheet')
+    .addItem('Главная — расчёты и документы', 'openHomeSheet')
     .addSeparator()
     .addItem('Инструкция', 'buildInstructionSheet')
     .addToUi();

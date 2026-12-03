@@ -2299,7 +2299,8 @@ function updateOrderMetaDisplay_(
     renderOrderMetaEmptyLine_(
       sheet,
       startRow,
-      displayLastColumn
+      displayLastColumn,
+      meta.status
     );
 
     // Карточка очищает всю служебную область: восстановить правую часть.
@@ -2744,7 +2745,8 @@ function clearLegacyOrderMetaHeader_(
 function renderOrderMetaEmptyLine_(
   sheet,
   row,
-  lastColumn
+  lastColumn,
+  status
 ) {
   const range =
     sheet.getRange(
@@ -2759,7 +2761,8 @@ function renderOrderMetaEmptyLine_(
 
   range
     .setValue(
-      'ПАРАМЕТРЫ ЗАКАЗА — не заполнены'
+      'ПАРАМЕТРЫ ЗАКАЗА — не заполнены' +
+      (status ? ' · Статус: ' + getOrderMetaLabel_(ORDER_META_CFG.STATUSES, status) : '')
     )
     .setBackground('#ffffd1')
     .setFontColor('#595959')
@@ -4768,4 +4771,31 @@ function escapeOrderMetaHtml_(
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
+}
+
+
+// Быстрая синхронизация одного статуса из реестра. Не перерисовываем
+// логистику и не трогаем формулы, если карточка уже на месте.
+function updateOrderMetaStatusDisplay_(sheet, meta) {
+  const start = getLayout_(sheet).avgRow + 2;
+  if (sheet.getMaxRows() < start + 43) { updateOrderMetaDisplay_(sheet); return; }
+  const labels = sheet.getRange(start, 1, 44, 1).getDisplayValues().map(r => r[0]);
+  const statusText = getOrderMetaLabel_(ORDER_META_CFG.STATUSES, meta.status);
+  if (!meta.purpose && String(labels[0]).startsWith('ПАРАМЕТРЫ ЗАКАЗА — не заполнены')) {
+    sheet.getRange(start, 1).setValue('ПАРАМЕТРЫ ЗАКАЗА — не заполнены' + (statusText ? ' · Статус: ' + statusText : ''));
+    return;
+  }
+  const comment = labels.indexOf('Комментарий к заказу');
+  if (meta.purpose && labels[0] === 'ПАРАМЕТРЫ ЗАКАЗА' && labels[3] === 'Статус' && comment >= 0 && comment < 43) {
+    const value = sheet.getRange(start + 3, 4);
+    const footer = sheet.getRange(start + comment + 1, 1);
+    const vm = value.getMergedRanges(), fm = footer.getMergedRanges();
+    if (vm.length === 1 && vm[0].getColumn() === 4 && vm[0].getRow() === start + 3 && vm[0].getLastColumn() === 8 && vm[0].getNumRows() === 1 && fm.length === 1 && fm[0].getColumn() === 1 && fm[0].getRow() === start + comment + 1 && fm[0].getLastColumn() === 8 && fm[0].getNumRows() === 1) {
+      value.setValue(statusText || '—');
+      footer.setValue([meta.createdAt ? 'создано ' + meta.createdAt : '', meta.updatedAt ? 'обновлено ' + meta.updatedAt : ''].filter(Boolean).join(' · '));
+      return;
+    }
+  }
+  // Старый или ещё не созданный блок — штатное оформление карточки.
+  updateOrderMetaDisplay_(sheet);
 }

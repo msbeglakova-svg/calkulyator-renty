@@ -1,1499 +1,193 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
   <base target="_top">
-
+  <meta charset="utf-8">
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f6f7f9;
-      color: #18202a;
-    }
-
-    .app {
-      padding: 18px;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand {
-      min-width: 190px;
-    }
-
-    .brand-title {
-      font-size: 22px;
-      font-weight: 800;
-    }
-
-    .brand-subtitle {
-      margin-top: 3px;
-      font-size: 11px;
-      color: #718096;
-    }
-
-    .search-wrap {
-      flex: 1;
-    }
-
-    .search {
-      width: 100%;
-      border: 1px solid #d8dee8;
-      border-radius: 9px;
-      padding: 11px 13px;
-      font-size: 14px;
-      outline: none;
-      background: white;
-    }
-
-    .top-actions {
-      display: flex;
-      gap: 7px;
-    }
-
-    button {
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .btn {
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .btn-primary {
-      background: #1d4ed8;
-      color: white;
-    }
-
-    .btn-secondary {
-      background: #e8edf4;
-      color: #263244;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-    }
-
-    .stat {
-      background: white;
-      border: 1px solid #e1e6ee;
-      border-radius: 9px;
-      padding: 9px 11px;
-    }
-
-    .stat-value {
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .stat-label {
-      margin-top: 2px;
-      font-size: 10px;
-      color: #7b8796;
-      text-transform: uppercase;
-    }
-
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .filter {
-      border: 1px solid #d9e0e9;
-      background: white;
-      color: #475569;
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .filter.active {
-      background: #1f2937;
-      border-color: #1f2937;
-      color: white;
-    }
-
-    .hint {
-      font-size: 11px;
-      color: #7b8796;
-    }
-
-    .workspace {
-      min-height: 0;
-      flex: 1;
-      display: grid;
-      grid-template-columns:
-        minmax(0, 1.55fr)
-        minmax(320px, .8fr);
-      gap: 12px;
-    }
-
-    .panel {
-      min-height: 0;
-      background: white;
-      border: 1px solid #e1e6ee;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .panel-head {
-      padding: 11px 13px;
-      border-bottom: 1px solid #eef1f5;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .panel-title {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .panel-count {
-      font-size: 10px;
-      color: #7b8796;
-    }
-
-    .list {
-      min-height: 0;
-      overflow: auto;
-      padding: 7px;
-    }
-
-    .calc-card,
-    .doc-card {
-      border: 1px solid #e7ebf1;
-      border-radius: 8px;
-      padding: 9px 10px;
-      margin-bottom: 6px;
-      cursor: pointer;
-      transition:
-        background .12s ease,
-        border-color .12s ease;
-    }
-
-    .calc-card:hover,
-    .doc-card:hover {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-    }
-
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card-name {
-      font-size: 12px;
-      line-height: 1.3;
-      font-weight: 800;
-      word-break: break-word;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      border-radius: 999px;
-      padding: 3px 7px;
-      font-size: 9px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .badge-nmc {
-      background: #ede9fe;
-      color: #6d28d9;
-    }
-
-    .badge-no-nmc {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .badge-status {
-      background: #eef2f7;
-      color: #526173;
-    }
-
-    .badge-tender {
-      background: #fff7ed;
-      color: #c2410c;
-    }
-
-    .badge-kp {
-      background: #ecfdf5;
-      color: #047857;
-    }
-
-    .badge-invoice {
-      background: #f3f4f6;
-      color: #4b5563;
-    }
-
-    .card-sub {
-      margin-top: 5px;
-      font-size: 10px;
-      line-height: 1.35;
-      color: #6b7280;
-    }
-
-    .metrics {
-      margin-top: 7px;
-      display: grid;
-      grid-template-columns:
-        repeat(3, minmax(0, 1fr));
-      gap: 5px;
-    }
-
-    .metric {
-      background: #f8fafc;
-      border-radius: 6px;
-      padding: 5px 6px;
-    }
-
-    .metric-label {
-      font-size: 8px;
-      color: #8491a1;
-      text-transform: uppercase;
-    }
-
-    .metric-value {
-      margin-top: 2px;
-      font-size: 10px;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .empty {
-      padding: 24px 14px;
-      text-align: center;
-      color: #8b97a6;
-      font-size: 12px;
-    }
-
-    .statusbar {
-      min-height: 16px;
-      font-size: 11px;
-      color: #64748b;
-    }
-
-    @media (max-width: 850px) {
-      .stats {
-        grid-template-columns:
-          repeat(3, 1fr);
-      }
-
-      .workspace {
-        grid-template-columns:
-          1fr;
-      }
-    }
-  </style>
+    *{box-sizing:border-box}body{margin:0;font:13px Arial,sans-serif;background:#f4f6f9;color:#202b3a}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}button,input,select{border:1px solid #d5dce5;border-radius:6px;background:#fff;color:#202b3a;padding:8px 10px}button:hover:not(:disabled){background:#edf3fa}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #517ba8;outline-offset:1px}.app{height:100vh;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px 16px}.top,.toolbar,.tabs,.pagination,.summary,.searchline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.top{justify-content:space-between}.brand{font-size:21px;font-weight:700;color:#20364f}.muted{color:#66768a;font-size:11px}.actions{display:flex;gap:6px;flex-wrap:wrap}.primary{background:#244a73;color:white;border-color:#244a73}.primary:hover:not(:disabled){background:#365e88}.tabs{border-bottom:1px solid #d5dce5;gap:18px}.tab{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;font-weight:700;color:#617083;padding:9px 3px}.tab.active{border-bottom-color:#244a73;color:#244a73}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:white;border:1px solid #e0e5ec;text-align:left;padding:9px 12px}.stat strong{font-size:20px;display:block;margin-top:3px;color:#243b53}.stat.active{border-color:#517ba8;background:#edf3fa}.filters{background:white;border:1px solid #e0e5ec;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:9px}.searchline input{flex:1;min-width:180px}.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:11px;color:#556479}.filtergrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.filtergrid.primarygrid{grid-template-columns:repeat(7,minmax(0,1fr))}@media(max-width:1100px){.filtergrid.primarygrid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:850px){.filtergrid.primarygrid{grid-template-columns:repeat(3,minmax(0,1fr))}}.filtergrid input,.filtergrid select{width:100%;min-width:0}.extra{border-top:1px solid #edf0f4;padding-top:8px}.quick{font-size:12px;padding:6px 9px}.quick.active{background:#e8eff7;border-color:#8ba3bf;color:#183d64}.tablewrap{flex:1;min-height:130px;overflow:auto;background:white;border:1px solid #dce2e9;border-radius:8px}table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;min-width:910px}th,td{padding:9px 10px;border-bottom:1px solid #e7ebf0;text-align:left;vertical-align:middle}th{position:sticky;top:0;z-index:1;background:#eef2f6;color:#394b60;font-size:11px;white-space:nowrap}th button{border:0;background:transparent;font-weight:700;padding:0;text-align:left;color:inherit;font-size:inherit}th button:hover{color:#244a73;text-decoration:underline}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tbody tr:nth-child(even){background:#fafbfd}tbody tr:hover{background:#eef4fb}.name{border:0;background:none;color:#214c7c;font-weight:700;padding:0;white-space:normal;text-align:left;line-height:1.35;overflow-wrap:anywhere}.sub{color:#66768a;font-size:11px;margin-top:3px;line-height:1.4;overflow-wrap:anywhere}.status{display:inline-block;padding:4px 7px;background:#edf0f4;border-radius:4px;white-space:nowrap;font-size:11px}.status.WON{background:#e6f1e8;color:#25583a}.status.LOST,.status.CANCELLED{background:#f4eceb;color:#8b4840}.status.PARTICIPATING,.status.SENT{background:#e6eefb;color:#315b95}.negative{color:#a03939}.nowrap{white-space:nowrap}.pagination{justify-content:space-between}.pagination .nav{display:flex;align-items:center;gap:8px}.empty{padding:30px;text-align:center;color:#66768a}.notice{font-size:11px;color:#637286;min-height:14px;overflow-wrap:anywhere}.error{color:#a03939}.columnpanel{display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid #edf0f4;padding-top:8px}.columnpanel label{white-space:nowrap;font-size:12px}.columnpanel input{vertical-align:middle}.hidden,[hidden]{display:none!important}.docTable{min-width:500px}.end{margin-left:auto}.summary{font-size:12px;justify-content:space-between}.mini{font-size:11px;padding:5px 8px} @media(max-width:850px){.filtergrid{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.app{padding:10px}.tablewrap{min-height:200px}}@media(max-height:650px){.app{height:auto;min-height:100vh}.tablewrap{max-height:350px}}
+  
+.selectionbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#fff;border:1px solid #dce2e9;border-radius:8px;padding:8px 10px}.selectionbar .selectedcount{font-weight:700;color:#244a73}.selectionbar button{font-size:11px;padding:6px 9px}.selectcell{width:32px;text-align:center;padding:5px}.selectcell input{width:15px;height:15px;cursor:pointer;accent-color:#244a73}.status.editable{border:1px solid #d5dce5;white-space:nowrap;cursor:pointer}.modalback{position:fixed;inset:0;background:#20364f55;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}.modal{width:440px;max-width:100%;background:#fff;border-radius:10px;padding:18px;box-shadow:0 12px 40px #20364f44;display:flex;flex-direction:column;gap:12px}.modal h2{margin:0;font-size:17px}.modal .actions{justify-content:flex-end}.modal select{width:100%}.downloadbar{background:#fff;border:1px solid #dce2e9;border-radius:8px;padding:8px 10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.downloadbar a{color:#244a73;font-weight:700;text-decoration:underline}.downloadbar .filename{overflow-wrap:anywhere;flex:1}.selectionbar .muted{white-space:normal}
+</style>
 </head>
-
 <body>
-  <div class="app">
-
-    <div class="topbar">
-
-      <div class="brand">
-        <div class="brand-title">
-          ГЛАВНАЯ
+<main class="app">
+  <header class="top">
+    <div><div class="brand">PRIMATERRA · Реестр</div><div class="muted">Расчёты рентабельности и документы</div></div>
+    <div class="actions"><button id="refresh">Обновить</button><button data-action="newNoNmc">+ Без НМЦ</button><button class="primary" data-action="newNmc">+ С НМЦ</button></div>
+  </header>
+  <div class="stats" id="stats"></div>
+  <nav class="tabs" aria-label="Разделы"><button class="tab active" data-tab="calc">Реестр расчётов</button><button class="tab" data-tab="docs">Документы</button></nav>
+  <section class="filters">
+    <div class="searchline"><input id="query" type="search" placeholder="Контрагент, заказчик, № закупки, заявка, менеджер, адрес…" aria-label="Поиск"><button id="reset">Сбросить</button><button id="advanced" aria-expanded="false">Расширенные фильтры ▾</button><button id="columns" aria-expanded="false">Столбцы ▾</button></div>
+    <div id="calcFilters">
+      <div class="filtergrid primarygrid">
+        <div class="field"><label for="type">Тип расчёта</label><select id="type"><option value="">Все</option><option>С НМЦ</option><option>Без НМЦ</option></select></div>
+        <div class="field"><label for="purpose">Назначение</label><select id="purpose"></select></div>
+        <div class="field"><label for="status">Статус</label><select id="status"></select></div>
+        <div class="field"><label for="manager">Менеджер</label><select id="manager"></select></div>
+        <div class="field"><label for="period">Период создания</label><select id="period"><option value="">Весь период</option><option value="today">Сегодня</option><option value="7">Последние 7 дней</option><option value="30">Последние 30 дней</option><option value="90">Последние 90 дней</option><option value="custom">Произвольный</option><option value="missing">Дата неизвестна</option></select></div>
+        <div class="field"><label for="rentMin">Рента от, %</label><input id="rentMin" inputmode="decimal" placeholder="Не ограничено"></div>
+        <div class="field"><label for="rentMax">Рента до, %</label><input id="rentMax" inputmode="decimal" placeholder="Не ограничено"></div>
+      </div>
+      <div id="extra" class="extra hidden">
+        <div class="filtergrid">
+          <div class="field"><label for="client">Тип клиента</label><select id="client"></select></div>
+          <div class="field"><label for="source">Источник</label><select id="source"></select></div>
+          <div class="field"><label for="deadline">Окончание подачи</label><select id="deadline"><option value="">Все</option><option value="overdue">Дата прошла</option><option value="today">Сегодня</option><option value="soon">Ближайшие 7 дней</option><option value="missing">Не указано</option></select></div>
+          <div class="field"><label for="sumMin">Лот с НДС от, ₽</label><input id="sumMin" inputmode="decimal" placeholder="0"></div>
+          <div class="field"><label for="sumMax">Лот с НДС до, ₽</label><input id="sumMax" inputmode="decimal"></div>
+          <div class="field"><label for="dateFrom">Дата создания от</label><input type="date" id="dateFrom"></div>
+          <div class="field"><label for="dateTo">Дата создания до</label><input type="date" id="dateTo"></div>
         </div>
-
-        <div class="brand-subtitle">
-          расчёты · документы · быстрый поиск
-        </div>
       </div>
-
-
-      <div class="search-wrap">
-        <input
-          id="search"
-          class="search"
-          type="text"
-          placeholder="Контрагент, № процедуры, заказчик, город, ТК, документ..."
-          oninput="render()"
-          autofocus
-        >
-      </div>
-
-
-      <div class="top-actions">
-
-        <button
-          class="btn btn-primary"
-          onclick="runAction('newNmc')"
-        >
-          + С НМЦ
-        </button>
-
-        <button
-          class="btn btn-primary"
-          onclick="runAction('newNoNmc')"
-        >
-          + Без НМЦ
-        </button>
-
-        <button
-          class="btn btn-secondary"
-          onclick="loadData()"
-        >
-          Обновить
-        </button>
-
-      </div>
-
+      <div class="toolbar" style="margin-top:8px"><button class="quick" data-quick="all">Все</button><button class="quick" data-quick="work">В работе</button><button class="quick" data-quick="tenders">Активные тендеры</button><button class="quick" data-quick="missing">Не заполнены параметры</button><button class="quick" data-quick="closed">Завершённые</button></div>
     </div>
-
-
-    <div class="stats">
-
-      <div class="stat">
-        <div
-          id="statCalculations"
-          class="stat-value"
-        >
-          —
-        </div>
-
-        <div class="stat-label">
-          Расчётов
-        </div>
-      </div>
-
-
-      <div class="stat">
-        <div
-          id="statNmc"
-          class="stat-value"
-        >
-          —
-        </div>
-
-        <div class="stat-label">
-          С НМЦ
-        </div>
-      </div>
-
-
-      <div class="stat">
-        <div
-          id="statNoNmc"
-          class="stat-value"
-        >
-          —
-        </div>
-
-        <div class="stat-label">
-          Без НМЦ
-        </div>
-      </div>
-
-
-      <div class="stat">
-        <div
-          id="statDocuments"
-          class="stat-value"
-        >
-          —
-        </div>
-
-        <div class="stat-label">
-          Документов
-        </div>
-      </div>
-
-
-      <div class="stat">
-        <div
-          id="statTenders"
-          class="stat-value"
-        >
-          —
-        </div>
-
-        <div class="stat-label">
-          Тендеров
-        </div>
-      </div>
-
-
-      <div class="stat">
-        <div
-          id="statInvoices"
-          class="stat-value"
-        >
-          —
-        </div>
-
-        <div class="stat-label">
-          Счетов
-        </div>
-      </div>
-
-    </div>
-
-
-    <div class="toolbar">
-
-      <div class="filters">
-
-        <button
-          class="filter active"
-          onclick="setFilter('ALL', this)"
-        >
-          Все
-        </button>
-
-        <button
-          class="filter"
-          onclick="setFilter('NMC', this)"
-        >
-          С НМЦ
-        </button>
-
-        <button
-          class="filter"
-          onclick="setFilter('NO_NMC', this)"
-        >
-          Без НМЦ
-        </button>
-
-        <button
-          class="filter"
-          onclick="setFilter('TENDER', this)"
-        >
-          Тендеры
-        </button>
-
-        <button
-          class="filter"
-          onclick="setFilter('KP', this)"
-        >
-          КП
-        </button>
-
-        <button
-          class="filter"
-          onclick="setFilter('INVOICE', this)"
-        >
-          Счета
-        </button>
-
-      </div>
-
-
-      <div class="hint">
-        Нажми карточку — откроется лист
-      </div>
-
-    </div>
-
-
-    <div class="workspace">
-
-      <div class="panel">
-
-        <div class="panel-head">
-
-          <div class="panel-title">
-            Расчёты
-          </div>
-
-          <div
-            id="calcCount"
-            class="panel-count"
-          ></div>
-
-        </div>
-
-
-        <div
-          id="calculations"
-          class="list"
-        ></div>
-
-      </div>
-
-
-      <div class="panel">
-
-        <div class="panel-head">
-
-          <div class="panel-title">
-            Документы
-          </div>
-
-          <div
-            id="docCount"
-            class="panel-count"
-          ></div>
-
-        </div>
-
-
-        <div
-          id="documents"
-          class="list"
-        ></div>
-
-      </div>
-
-    </div>
-
-
-    <div
-      id="status"
-      class="statusbar"
-    ></div>
-
+    <div id="docFilters" class="filtergrid hidden"><div class="field"><label for="docKind">Тип документа</label><select id="docKind"><option value="">Все документы</option><option value="KP">КП</option><option value="TKP">ТКП</option><option value="TENDER">Тендер</option><option value="INVOICE">Счёт</option></select></div><div class="field"><label for="docFrom">Дата от</label><input type="date" id="docFrom"></div><div class="field"><label for="docTo">Дата до</label><input type="date" id="docTo"></div></div>
+    <div id="columnpanel" class="columnpanel hidden"></div>
+  </section>
+  <div class="summary"><span id="resultCount">Загрузка…</span><span id="sortHint" class="muted">Нажмите на заголовок для сортировки</span></div>
+  <div id="selectionbar" class="selectionbar">
+    <span id="selectedCount" class="selectedcount">Выбрано: 0</span>
+    <button id="selectAllFiltered">Выбрать найденные</button><button id="clearSelected">Снять выбор</button>
+    <button id="bulkStatus">Изменить статус</button><button id="exportSelected">Расчёты XLSX</button><button id="exportRegistry">Реестр XLSX</button>
+    <span id="selectionHint" class="muted"></span>
   </div>
-
-
-  <script>
-    let data = {
-      calculations: [],
-      documents: [],
-      counts: {}
-    };
-
-
-    let activeFilter =
-      'ALL';
-
-
-    let metricsQueue = [];
-    let metricsLoading = false;
-
-
-    function normalize(text) {
-      return String(
-        text || ''
-      )
-        .toLowerCase()
-        .replace(/ё/g, 'е')
-        .replace(
-          /[«»"'()№,.;:\/\\—–_-]+/g,
-          ' '
-        )
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-
-    function escapeHtml(text) {
-      return String(
-        text || ''
-      )
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-
-    function matchesSearch(item) {
-      const query =
-        normalize(
-          document
-            .getElementById(
-              'search'
-            )
-            .value
-        );
-
-
-      if (!query) {
-        return true;
-      }
-
-
-      const haystack =
-        normalize(
-          item.searchText ||
-          item.name ||
-          ''
-        );
-
-
-      return query
-        .split(' ')
-        .filter(Boolean)
-        .every(
-          part =>
-            haystack.includes(
-              part
-            )
-        );
-    }
-
-
-    function matchesCalculationFilter(item) {
-      if (
-        activeFilter === 'ALL'
-      ) {
-        return true;
-      }
-
-
-      if (
-        activeFilter === 'NMC'
-      ) {
-        return item.type ===
-          'NMC';
-      }
-
-
-      if (
-        activeFilter === 'NO_NMC'
-      ) {
-        return item.type ===
-          'NO_NMC';
-      }
-
-
-      return false;
-    }
-
-
-    function matchesDocumentFilter(item) {
-      if (
-        activeFilter === 'ALL'
-      ) {
-        return true;
-      }
-
-
-      if (
-        [
-          'KP',
-          'TENDER',
-          'INVOICE'
-        ].includes(
-          activeFilter
-        )
-      ) {
-        return item.kind ===
-          activeFilter;
-      }
-
-
-      return false;
-    }
-
-
-    function setFilter(
-      filter,
-      button
-    ) {
-      activeFilter =
-        filter;
-
-
-      document
-        .querySelectorAll(
-          '.filter'
-        )
-        .forEach(
-          element =>
-            element
-              .classList
-              .remove(
-                'active'
-              )
-        );
-
-
-      button
-        .classList
-        .add(
-          'active'
-        );
-
-
-      render();
-    }
-
-
-    function formatMoney(value) {
-      if (
-        value === null ||
-        value === undefined
-      ) {
-        return '…';
-      }
-
-
-      if (
-        !Number.isFinite(
-          Number(value)
-        )
-      ) {
-        return '—';
-      }
-
-
-      return Number(value)
-        .toLocaleString(
-          'ru-RU',
-          {
-            maximumFractionDigits: 0
-          }
-        ) +
-        ' ₽';
-    }
-
-
-    function formatPercent(value) {
-      if (
-        value === null ||
-        value === undefined
-      ) {
-        return '…';
-      }
-
-
-      if (
-        !Number.isFinite(
-          Number(value)
-        )
-      ) {
-        return '—';
-      }
-
-
-      return (
-        Number(value) *
-        100
-      )
-        .toLocaleString(
-          'ru-RU',
-          {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 1
-          }
-        ) +
-        '%';
-    }
-
-
-    function renderCalculations() {
-      const root =
-        document.getElementById(
-          'calculations'
-        );
-
-
-      const items =
-        data.calculations
-          .filter(
-            item =>
-              matchesSearch(item) &&
-              matchesCalculationFilter(
-                item
-              )
-          );
-
-
-      document
-        .getElementById(
-          'calcCount'
-        )
-        .textContent =
-          items.length +
-          ' из ' +
-          data.calculations.length;
-
-
-      if (!items.length) {
-        root.innerHTML =
-          '<div class="empty">Ничего не найдено</div>';
-
-        return;
-      }
-
-
-      root.innerHTML =
-        items
-          .map(
-            item => {
-
-              const typeBadge =
-                item.type === 'NMC'
-                  ? '<span class="badge badge-nmc">С НМЦ</span>'
-                  : '<span class="badge badge-no-nmc">Без НМЦ</span>';
-
-
-              const statusBadge =
-                item.statusLabel
-                  ? (
-                      '<span class="badge badge-status">' +
-                      escapeHtml(
-                        item.statusLabel
-                      ) +
-                      '</span>'
-                    )
-                  : '';
-
-
-              const subParts = [];
-
-
-              if (
-                item.purposeLabel
-              ) {
-                subParts.push(
-                  item.purposeLabel
-                );
-              }
-
-
-              if (
-                item.procedureNumber
-              ) {
-                subParts.push(
-                  'Процедура № ' +
-                  item.procedureNumber
-                );
-              }
-
-
-              if (
-                item.endCustomer
-              ) {
-                subParts.push(
-                  'Конечник: ' +
-                  item.endCustomer
-                );
-              }
-
-
-              if (
-                item.deliverySummary
-              ) {
-                subParts.push(
-                  item.deliverySummary
-                );
-              }
-
-
-              if (
-                item.submissionDeadline
-              ) {
-                subParts.push(
-                  'Подача до ' +
-                  item.submissionDeadline
-                );
-              }
-
-
-              return (
-                '<div ' +
-                  'class="calc-card" ' +
-                  'data-sheet-id="' +
-                  String(item.id) +
-                '">' +
-
-                  '<div class="card-top">' +
-
-                    '<div class="card-name">' +
-                      escapeHtml(
-                        item.counterparty ||
-                        item.name
-                      ) +
-                    '</div>' +
-
-                    '<div class="badges">' +
-                      typeBadge +
-                      statusBadge +
-                    '</div>' +
-
-                  '</div>' +
-
-                  '<div class="card-sub">' +
-                    escapeHtml(
-                      subParts.length
-                        ? subParts.join(
-                            ' · '
-                          )
-                        : item.name
-                    ) +
-                  '</div>' +
-
-                  '<div class="metrics">' +
-
-                    '<div class="metric">' +
-                      '<div class="metric-label">Сумма</div>' +
-                      '<div class="metric-value">' +
-                        escapeHtml(
-                          formatMoney(
-                            item.totalVat
-                          )
-                        ) +
-                      '</div>' +
-                    '</div>' +
-
-                    '<div class="metric">' +
-                      '<div class="metric-label">Рента</div>' +
-                      '<div class="metric-value">' +
-                        escapeHtml(
-                          formatPercent(
-                            item.averageRent
-                          )
-                        ) +
-                      '</div>' +
-                    '</div>' +
-
-                    '<div class="metric">' +
-                      '<div class="metric-label">Прибыль</div>' +
-                      '<div class="metric-value">' +
-                        escapeHtml(
-                          formatMoney(
-                            item.totalProfit
-                          )
-                        ) +
-                      '</div>' +
-                    '</div>' +
-
-                  '</div>' +
-
-                '</div>'
-              );
-            }
-          )
-          .join('');
-
-
-      bindCardClicks(
-        root
-      );
-    }
-
-
-    function renderDocuments() {
-      const root =
-        document.getElementById(
-          'documents'
-        );
-
-
-      const items =
-        data.documents
-          .filter(
-            item =>
-              matchesSearch(item) &&
-              matchesDocumentFilter(
-                item
-              )
-          );
-
-
-      document
-        .getElementById(
-          'docCount'
-        )
-        .textContent =
-          items.length +
-          ' из ' +
-          data.documents.length;
-
-
-      if (!items.length) {
-        root.innerHTML =
-          '<div class="empty">Ничего не найдено</div>';
-
-        return;
-      }
-
-
-      root.innerHTML =
-        items
-          .map(
-            item => {
-
-              let badgeClass =
-                'badge-invoice';
-
-
-              if (
-                item.kind === 'TENDER'
-              ) {
-                badgeClass =
-                  'badge-tender';
-              }
-
-
-              if (
-                item.kind === 'KP'
-              ) {
-                badgeClass =
-                  'badge-kp';
-              }
-
-
-              return (
-                '<div ' +
-                  'class="doc-card" ' +
-                  'data-sheet-id="' +
-                  String(item.id) +
-                '">' +
-
-                  '<div class="card-top">' +
-
-                    '<div class="card-name">' +
-                      escapeHtml(
-                        item.name
-                      ) +
-                    '</div>' +
-
-                    '<div class="badges">' +
-                      '<span class="badge ' +
-                        badgeClass +
-                      '">' +
-                        escapeHtml(
-                          item.kindLabel
-                        ) +
-                      '</span>' +
-                    '</div>' +
-
-                  '</div>' +
-
-                '</div>'
-              );
-            }
-          )
-          .join('');
-
-
-      bindCardClicks(
-        root
-      );
-    }
-
-
-    function bindCardClicks(root) {
-      root
-        .querySelectorAll(
-          '[data-sheet-id]'
-        )
-        .forEach(
-          card => {
-
-            card.addEventListener(
-              'click',
-              function() {
-
-                openSheet(
-                  this.dataset.sheetId
-                );
-              }
-            );
-          }
-        );
-    }
-
-
-    function renderStats() {
-      const counts =
-        data.counts || {};
-
-
-      document
-        .getElementById(
-          'statCalculations'
-        )
-        .textContent =
-          counts.calculations || 0;
-
-
-      document
-        .getElementById(
-          'statNmc'
-        )
-        .textContent =
-          counts.nmc || 0;
-
-
-      document
-        .getElementById(
-          'statNoNmc'
-        )
-        .textContent =
-          counts.noNmc || 0;
-
-
-      document
-        .getElementById(
-          'statDocuments'
-        )
-        .textContent =
-          counts.documents || 0;
-
-
-      document
-        .getElementById(
-          'statTenders'
-        )
-        .textContent =
-          counts.tenders || 0;
-
-
-      document
-        .getElementById(
-          'statInvoices'
-        )
-        .textContent =
-          counts.invoices || 0;
-    }
-
-
-    function render() {
-      renderCalculations();
-      renderDocuments();
-    }
-
-
-    function loadData() {
-      document
-        .getElementById(
-          'status'
-        )
-        .textContent =
-          'Загружаем список...';
-
-
-      google.script.run
-        .withSuccessHandler(
-          function(result) {
-
-            data =
-              result || {
-                calculations: [],
-                documents: [],
-                counts: {}
-              };
-
-
-            renderStats();
-            render();
-
-
-            document
-              .getElementById(
-                'status'
-              )
-              .textContent =
-                'Цифры догружаются в фоне...';
-
-
-            prepareMetricsQueue();
-
-          }
-        )
-        .withFailureHandler(
-          function(error) {
-
-            document
-              .getElementById(
-                'status'
-              )
-              .textContent =
-                'Ошибка: ' +
-                (
-                  error &&
-                  error.message
-                    ? error.message
-                    : error
-                );
-
-          }
-        )
-        .getHomeDashboardData();
-    }
-
-
-    function prepareMetricsQueue() {
-      metricsQueue =
-        data.calculations
-          .map(
-            item =>
-              item.id
-          );
-
-
-      metricsLoading =
-        false;
-
-
-      loadNextMetricsBatch();
-    }
-
-
-    function loadNextMetricsBatch() {
-      if (
-        metricsLoading
-      ) {
-        return;
-      }
-
-
-      if (
-        !metricsQueue.length
-      ) {
-        document
-          .getElementById(
-            'status'
-          )
-          .textContent =
-            '';
-
-        return;
-      }
-
-
-      metricsLoading =
-        true;
-
-
-      const batch =
-        metricsQueue.splice(
-          0,
-          8
-        );
-
-
-      google.script.run
-        .withSuccessHandler(
-          function(metrics) {
-
-            const byId =
-              new Map();
-
-
-            (
-              Array.isArray(metrics)
-                ? metrics
-                : []
-            )
-              .forEach(
-                metric => {
-                  byId.set(
-                    String(metric.id),
-                    metric
-                  );
-                }
-              );
-
-
-            data.calculations
-              .forEach(
-                item => {
-
-                  const metric =
-                    byId.get(
-                      String(item.id)
-                    );
-
-
-                  if (!metric) {
-                    return;
-                  }
-
-
-                  item.totalVat =
-                    metric.totalVat;
-
-                  item.totalProfit =
-                    metric.totalProfit;
-
-                  item.averageRent =
-                    metric.averageRent;
-                }
-              );
-
-
-            renderCalculations();
-
-
-            metricsLoading =
-              false;
-
-
-            loadNextMetricsBatch();
-
-          }
-        )
-        .withFailureHandler(
-          function() {
-
-            // Ошибка цифр не должна ломать навигацию.
-            metricsLoading =
-              false;
-
-
-            loadNextMetricsBatch();
-
-          }
-        )
-        .getHomeDashboardMetrics(
-          batch
-        );
-    }
-
-
-    function openSheet(
-      sheetId
-    ) {
-      document
-        .getElementById(
-          'status'
-        )
-        .textContent =
-          'Открываем лист...';
-
-
-      google.script.run
-        .withSuccessHandler(
-          function() {
-
-            // Лист переключился.
-            // Закрываем большую ГЛАВНУЮ,
-            // чтобы пользователь сразу увидел его.
-            google.script.host.close();
-
-          }
-        )
-        .withFailureHandler(
-          function(error) {
-
-            document
-              .getElementById(
-                'status'
-              )
-              .textContent =
-                'Ошибка: ' +
-                (
-                  error &&
-                  error.message
-                    ? error.message
-                    : error
-                );
-
-          }
-        )
-        .homeDashboardOpenSheet(
-          sheetId
-        );
-    }
-
-
-    function runAction(
-      action
-    ) {
-      document
-        .getElementById(
-          'status'
-        )
-        .textContent =
-          'Выполняется...';
-
-
-      google.script.run
-        .withSuccessHandler(
-          function(result) {
-
-            // Для создания нового расчёта
-            // сначала открываем созданный лист
-            // тем же проверенным способом,
-            // которым открываются карточки.
-            if (
-              result &&
-              result.openSheetId
-            ) {
-              openSheet(
-                result.openSheetId
-              );
-
-              return;
-            }
-
-
-            google.script.host.close();
-
-          }
-        )
-        .withFailureHandler(
-          function(error) {
-
-            document
-              .getElementById(
-                'status'
-              )
-              .textContent =
-                'Ошибка: ' +
-                (
-                  error &&
-                  error.message
-                    ? error.message
-                    : error
-                );
-
-          }
-        )
-        .homeDashboardAction(
-          action
-        );
-    }
-
-
-    window.addEventListener(
-      'load',
-      loadData
-    );
-  </script>
-
+  <div id="downloadbar" class="downloadbar hidden"><span id="exportName" class="filename"></span><a id="downloadLink" target="_blank" rel="noopener noreferrer">Скачать XLSX</a><a id="driveLink" target="_blank" rel="noopener noreferrer">Открыть на Google Drive</a><button id="hideDownload" class="mini">×</button></div>
+  <div class="tablewrap" id="tablewrap"><table id="table" aria-label="Реестр"><thead></thead><tbody></tbody></table></div>
+  <div class="pagination"><div class="nav"><button id="prev" class="mini">‹ Назад</button><span id="pageLabel">—</span><button id="next" class="mini">Вперёд ›</button><select id="pageSize" aria-label="Строк на странице"><option>25</option><option>50</option><option>100</option></select></div><span class="muted" id="metricNote"></span></div>
+  <div class="notice" role="status" id="notice"></div>
+</main>
+<div id="statusModal" class="modalback hidden" role="dialog" aria-modal="true" aria-labelledby="statusTitle">
+  <div class="modal"><h2 id="statusTitle">Изменить статус</h2><div id="statusScope"></div><label for="nextStatus" class="muted">Новый статус</label><select id="nextStatus"></select><div id="statusError" class="notice error"></div><div class="actions"><button id="cancelStatus">Отмена</button><button id="saveStatus" class="primary">Сохранить</button></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clean=x=>String(x??'').trim();
+const norm=x=>clean(x).toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[«»"']/g,'').replace(/\s+/g,' ');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=x=>typeof x==='number'&&Number.isFinite(x)?x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const percent=x=>typeof x==='number'&&Number.isFinite(x)?(x*100).toLocaleString('ru-RU',{maximumFractionDigits:2,minimumFractionDigits:2})+'%':'—';
+const dateText=x=>x?x.slice(0,10).split('-').reverse().join('.')+(x.length>10?' '+x.slice(11,16):''):'—';
+const metric=x=>['pending','loading'].includes(x.metricState);
+const num=x=>typeof x==='number'&&Number.isFinite(x);
+const isClosed=r=>['WON','LOST','CANCELLED'].includes(r.status);
+let data={calculations:[],documents:[],counts:{},dictionaries:{},today:''},tab='calc',quick='all',page=1,pageSize=25,sort={key:'createdKey',dir:-1},docSort={key:'dateKey',dir:-1},generation=0,busy=false,metricsBusy=false,renderTimer;
+let selectedIds=new Set(),statusItems=[],statusSaving=false,operationBusy=false;
+const cols=[
+ {key:'counterparty',label:'Контрагент',fixed:true},
+ {key:'createdKey',label:'Дата создания',default:true},
+ {key:'purposeLabel',label:'Назначение',default:true},
+ {key:'manager',label:'Менеджер',default:true},
+ {key:'totalVat',label:'Лот с НДС, ₽',default:true,money:true},
+ {key:'totalProfit',label:'Прибыль, ₽',default:true,money:true},
+ {key:'averageRent',label:'Рента',default:true,percent:true},
+ {key:'statusLabel',label:'Статус',default:true},
+ {key:'typeLabel',label:'Тип расчёта'}, {key:'endCustomer',label:'Конечный заказчик'},
+ {key:'clientTypeLabel',label:'Тип клиента'}, {key:'procedureNumber',label:'№ закупки'},
+ {key:'requestNumber',label:'№ заявки'}, {key:'platform',label:'ЭТП'}, {key:'sourceLabel',label:'Источник'},
+ {key:'totalNmc',label:'НМЦ с НДС, ₽',money:true}, {key:'totalNet',label:'Лот без НДС, ₽',money:true},
+ {key:'totalCost',label:'Себестоимость с НДС, ₽',money:true}, {key:'totalDelivery',label:'Транспорт, ₽',money:true},
+ {key:'deliveryRatio',label:'Логистика, %',percent:true}, {key:'deadlineKey',label:'Окончание подачи'},
+ {key:'updatedKey',label:'Изменение параметров'}, {key:'deliverySummary',label:'Доставка'}
+];
+let shown=new Set(cols.filter(c=>c.fixed||c.default).map(c=>c.key));
+const docCols=[{key:'name',label:'Документ'},{key:'kindLabel',label:'Тип'},{key:'dateKey',label:'Дата'}];
+const filterIds=['type','purpose','status','manager','period','client','source','deadline','sumMin','sumMax','rentMin','rentMax','dateFrom','dateTo','docKind','docFrom','docTo'];
+const noData='__EMPTY__';
+function notice(text,error=false){$('notice').textContent=text;$('notice').classList.toggle('error',error)}
+function populate(id,dict,field){const el=$(id),before=el.value;const entries=new Map(Object.entries(dict||{}));for(const r of data.calculations){const k=clean(r[field]);if(k&&!entries.has(k))entries.set(k,k)}el.innerHTML='<option value="">Все</option><option value="'+noData+'">Не указано</option>'+[...entries.entries()].filter(([k])=>k!==noData).sort((a,b)=>a[1].localeCompare(b[1],'ru')).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');el.value=[...el.options].some(o=>o.value===before)?before:'';}
+function filters(){const d=data.dictionaries;populate('purpose',d.purposes,'purpose');populate('status',d.statuses,'status');populate('manager',{},'manager');populate('client',d.clientTypes,'clientType');populate('source',d.sources,'source');}
+function matchesValue(r,key,id){const f=$(id).value;return !f||(f===noData?!clean(r[key]):String(r[key]||'')===f)}
+function dateShift(date,days){if(!date)return '';const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+function day(v){return clean(v).slice(0,10)}
+function rangeDate(v,from,to){v=day(v);return (!from&&!to)||!!v&&(!from||v>=from)&&(!to||v<=to)}
+function numberFilter(id){const v=clean($(id).value).replace(/[\s\u00a0\u202f]/g,'').replace(',','.');if(!v)return null;return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)&&Number.isFinite(Number(v))?Number(v):NaN;}
+function makeCriteria(){return {q:norm($('query').value).split(' ').filter(Boolean),period:$('period').value,from:$('dateFrom').value,to:$('dateTo').value,deadline:$('deadline').value,min:numberFilter('sumMin'),max:numberFilter('sumMax'),rmin:numberFilter('rentMin'),rmax:numberFilter('rentMax')};}
+function between(v,min,max){if(min===null&&max===null)return true;return num(v)&&(min===null||v>=min)&&(max===null||v<=max)}
+function calcMatch(r,c){
+ if(!c.q.every(t=>norm(r.searchText+' '+r.createdAt+' '+r.statusLabel).includes(t)))return false;
+ if(![['typeLabel','type'],['purpose','purpose'],['status','status'],['manager','manager'],['clientType','client'],['source','source']].every(([k,i])=>matchesValue(r,k,i)))return false;
+ if(quick==='work'&&!['DRAFT','CALCULATED','SENT','PARTICIPATING'].includes(r.status))return false;
+ if(quick==='tenders'&&(r.purpose!=='TENDER'||!['DRAFT','CALCULATED','SENT','PARTICIPATING'].includes(r.status)))return false;
+ if(quick==='closed'&&!isClosed(r))return false;
+ if(quick==='missing'&&clean(r.purpose)&&clean(r.status)&&clean(r.clientType)&&clean(r.manager))return false;
+ let from=c.from,to=c.to;
+ if(c.period==='missing'&&r.createdKey)return false;
+ if(c.period==='today'){from=data.today;to=data.today;}
+ else if(['7','30','90'].includes(c.period)){from=dateShift(data.today,1-Number(c.period));to=data.today;}
+ if(!rangeDate(r.createdKey,from,to))return false;
+ const deadline=day(r.deadlineKey);
+ if(c.deadline==='missing'&&deadline)return false;
+ if(c.deadline==='overdue'&&(!deadline||deadline>=data.today||isClosed(r)))return false;
+ if(c.deadline==='today'&&(deadline!==data.today||isClosed(r)))return false;
+ if(c.deadline==='soon'&&(!deadline||deadline<data.today||deadline>dateShift(data.today,7)||isClosed(r)))return false;
+ return between(r.totalVat,c.min,c.max)&&between(num(r.averageRent)?Number((r.averageRent*100).toFixed(2)):null,c.rmin,c.rmax);
+}
+function currentRows(){const c=makeCriteria();let list=tab==='calc'?data.calculations.filter(r=>calcMatch(r,c)):data.documents.filter(r=>c.q.every(t=>norm(r.searchText).includes(t))&&(!$('docKind').value||r.kind===$('docKind').value)&&rangeDate(r.dateKey,$('docFrom').value,$('docTo').value));const s=tab==='calc'?sort:docSort;return list.slice().sort((a,b)=>{const x=a[s.key],y=b[s.key];const ax=x===null||x===undefined||x==='',by=y===null||y===undefined||y==='';if(ax||by)return ax===by?0:ax?1:-1;const v=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ru',{numeric:true});return v*s.dir;});}
+function renderStats(){const cards=[['all','Расчёты',data.calculations.length],['nmc','С НМЦ',data.counts.nmc||0],['noNmc','Без НМЦ',data.counts.noNmc||0],['docs','Документы',data.documents.length]];$('stats').innerHTML=cards.map(([id,label,n])=>`<button class="stat ${tab==='docs'&&id==='docs'||tab==='calc'&&(id==='all'&&!$('type').value||id==='nmc'&&$('type').value==='С НМЦ'||id==='noNmc'&&$('type').value==='Без НМЦ')?'active':''}" data-stat="${id}"><span class="muted">${label}</span><strong>${n}</strong></button>`).join('');}
+function cell(r,c){const x=r[c.key];if(c.key==='counterparty'||c.key==='name'){const sub=c.key==='counterparty'?[r.typeLabel,r.procedureNumber?'№ '+r.procedureNumber:'',r.endCustomer].filter(Boolean).join(' · '):'';return `<button class="name" data-open="${esc(r.id)}">${esc(x||r.name)}</button>${sub?'<div class="sub">'+esc(sub)+'</div>':''}`;}if(c.key==='statusLabel')return `<button class="status editable ${esc(r.status)}" data-edit-status="${esc(r.id)}" title="Изменить статус" ${operationBusy?'disabled':''}>${esc(x||'Не указан')} ▾</button>`;if(c.money||c.percent){if(metric(r))return '<span class="muted">…</span>';return `<span class="${num(x)&&x<0?'negative':''}" title="${r.metricState==='error'?'Не удалось прочитать показатели':r.metricState==='partial'?'Часть показателей недоступна':''}">${c.money?money(x):percent(x)}</span>`;}if(/Key$/.test(c.key))return esc(dateText(x));return esc(x||'—');}
+function render(){const list=currentRows(),total=list.length;const maxPage=Math.max(1,Math.ceil(total/pageSize));page=Math.min(page,maxPage);const current=list.slice((page-1)*pageSize,page*pageSize);const columns=tab==='calc'?cols.filter(c=>shown.has(c.key)):docCols;const s=tab==='calc'?sort:docSort;const selecting=tab==='calc';const table=$('table');table.className=tab==='docs'?'docTable':'';table.querySelector('thead').innerHTML='<tr>'+(selecting?`<th class="selectcell"><input type="checkbox" id="pageSelect" aria-label="Выбрать все на странице" ${current.length&&current.every(r=>selectedIds.has(String(r.id)))?'checked':''} ${!current.length||operationBusy?'disabled':''}></th>`:'')+columns.map(c=>`<th class="${c.money||c.percent?'num':''}"><button data-sort="${c.key}">${esc(c.label)}${s.key===c.key?(s.dir===1?' ↑':' ↓'):''}</button></th>`).join('')+'<th>Действие</th></tr>';table.querySelector('tbody').innerHTML=current.length?current.map(r=>'<tr>'+(selecting?`<td class="selectcell"><input type="checkbox" data-select-id="${esc(r.id)}" aria-label="Выбрать расчёт" ${selectedIds.has(String(r.id))?'checked':''} ${operationBusy?'disabled':''}></td>`:'')+columns.map(c=>`<td class="${c.money||c.percent?'num':''}">${cell(r,c)}</td>`).join('')+`<td><button class="mini" data-open="${esc(r.id)}">Открыть ›</button></td></tr>`).join(''):`<tr><td class="empty" colspan="${columns.length+1+(selecting?1:0)}">${busy?'Загружаем реестр…':'Нет подходящих записей'}</td></tr>`;$('resultCount').textContent='Найдено: '+total+' из '+(tab==='calc'?data.calculations.length:data.documents.length);$('pageLabel').textContent='Страница '+page+' / '+maxPage;$('prev').disabled=page===1;$('next').disabled=page>=maxPage;document.querySelectorAll('[data-quick]').forEach(b=>b.classList.toggle('active',b.dataset.quick===quick));renderStats();const pending=data.calculations.filter(metric).length,failed=data.calculations.filter(r=>['error','partial'].includes(r.metricState)).length;const financialFilter=['sumMin','sumMax','rentMin','rentMax'].some(id=>clean($(id).value));$('metricNote').textContent=tab==='calc'?(pending?'Показатели: '+(data.calculations.length-pending)+' / '+data.calculations.length+(financialFilter?' · фильтр ещё уточняется':''):'Показатели загружены')+(failed?' · неполные данные: '+failed:''):'';updateSelectionBar(list,current);}
+function toggle(id,button){const open=$(id).classList.toggle('hidden')===false;$(button).setAttribute('aria-expanded',String(open));}
+function setTab(next){tab=next;page=1;$('calcFilters').classList.toggle('hidden',tab!=='calc');$('docFilters').classList.toggle('hidden',tab!=='docs');$('advanced').hidden=tab!=='calc';$('columns').hidden=tab!=='calc';if(tab!=='calc')$('columnpanel').classList.add('hidden');document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('query').placeholder=tab==='calc'?'Контрагент, заказчик, № закупки, заявка, менеджер, адрес…':'Название документа, контрагент, дата…';render();}
+function reset(){for(const id of filterIds)$(id).value='';$('query').value='';quick='all';page=1;sort={key:'createdKey',dir:-1};docSort={key:'dateKey',dir:-1};render();}
+function renderColumnPanel(){$('columnpanel').innerHTML=cols.filter(c=>!c.fixed).map(c=>`<label><input type="checkbox" data-col="${c.key}" ${shown.has(c.key)?'checked':''}> ${esc(c.label)}</label>`).join('');}
+function changeFilters(){page=1;const c=makeCriteria();const invalid=[c.min,c.max,c.rmin,c.rmax].some(Number.isNaN)||(c.min!==null&&c.max!==null&&c.min>c.max)||(c.rmin!==null&&c.rmax!==null&&c.rmin>c.rmax)||(c.from&&c.to&&c.from>c.to);if(invalid)notice('Проверьте границы фильтров: «от» не должно быть больше «до».',true);else if(!busy)notice('');render();}
+function errorMessage(e){return e&&e.message?e.message:String(e||'Неизвестная ошибка')}
+function loadData(){if(busy||operationBusy)return;const gen=++generation;busy=true;metricsBusy=false;$('refresh').disabled=true;notice('Загрузка списка расчётов и документов…');google.script.run.withSuccessHandler(result=>{if(gen!==generation)return;busy=false;$('refresh').disabled=false;data=result||{calculations:[],documents:[],counts:{},dictionaries:{},today:''};data.dictionaries=data.dictionaries||{};data.counts=data.counts||{};for(const r of data.calculations)r.metricState='pending';selectedIds=new Set([...selectedIds].filter(id=>data.calculations.some(r=>String(r.id)===id)));filters();page=1;notice('');render();loadMetrics(gen);}).withFailureHandler(e=>{if(gen!==generation)return;busy=false;$('refresh').disabled=false;notice('Не удалось загрузить реестр: '+errorMessage(e),true);}).getHomeDashboardData();}
+function loadMetrics(gen){if(gen!==generation||metricsBusy)return;const pending=data.calculations.filter(r=>r.metricState==='pending');if(!pending.length){render();return;}const ordered=tab==='calc'?currentRows().filter(r=>r.metricState==='pending'):[];const priority=ordered.slice((page-1)*pageSize,page*pageSize);const batch=[...new Map([...priority,...pending].map(r=>[r.id,r])).values()].slice(0,8);batch.forEach(r=>r.metricState='loading');metricsBusy=true;const done=(metrics,error)=>{if(gen!==generation)return;const byId=new Map((Array.isArray(metrics)?metrics:[]).map(r=>[String(r.id),r]));batch.forEach(r=>{const m=byId.get(String(r.id));if(m){Object.assign(r,m);r.metricState=m.metricState||'ready';r.deliveryRatio=num(r.totalDelivery)&&num(r.totalVat)&&r.totalVat!==0?r.totalDelivery/r.totalVat:null;}else r.metricState='error';});metricsBusy=false;render();setTimeout(()=>loadMetrics(gen),30);};google.script.run.withSuccessHandler(m=>done(m,false)).withFailureHandler(()=>done([],true)).getHomeDashboardMetrics(batch.map(r=>r.id));}
+function openSheet(id){if(busy||operationBusy)return;busy=true;notice('Открываем лист…');google.script.run.withSuccessHandler(()=>google.script.host.close()).withFailureHandler(e=>{busy=false;notice('Не удалось открыть: '+errorMessage(e),true)}).homeDashboardOpenSheet(Number(id));}
+function runAction(action){if(busy||operationBusy)return;busy=true;notice('Создаём расчёт…');google.script.run.withSuccessHandler(r=>{busy=false;if(r&&r.openSheetId)openSheet(r.openSheetId);else notice('Расчёт не создан. Проверьте сообщение калькулятора.',true)}).withFailureHandler(e=>{busy=false;notice(errorMessage(e),true)}).homeDashboardAction(action);}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab)setTab(b.dataset.tab);else if(b.dataset.stat){setTab(b.dataset.stat==='docs'?'docs':'calc');if(tab==='calc'){$('type').value=b.dataset.stat==='nmc'?'С НМЦ':b.dataset.stat==='noNmc'?'Без НМЦ':'';page=1;render();}}else if(b.dataset.quick){quick=b.dataset.quick;page=1;render();}else if(b.dataset.sort){const s=tab==='calc'?sort:docSort;if(s.key===b.dataset.sort)s.dir*=-1;else{s.key=b.dataset.sort;s.dir=['createdKey','updatedKey','dateKey','totalVat','totalProfit','averageRent','totalNmc','totalNet','totalCost','totalDelivery','deliveryRatio'].includes(s.key)?-1:1;}page=1;render();}else if(b.dataset.editStatus)openStatusEditor([b.dataset.editStatus]);else if(b.dataset.open)openSheet(b.dataset.open);else if(b.dataset.action)runAction(b.dataset.action);});
+function pendingFinancial(){return ['sumMin','sumMax','rentMin','rentMax'].some(id=>clean($(id).value))&&data.calculations.some(metric)}
+function criteriaInvalid(){const c=makeCriteria();return [c.min,c.max,c.rmin,c.rmax].some(Number.isNaN)||(c.min!==null&&c.max!==null&&c.min>c.max)||(c.rmin!==null&&c.rmax!==null&&c.rmin>c.rmax)||(c.from&&c.to&&c.from>c.to)}
+function updateSelectionBar(list,current){
+  $('selectionbar').classList.toggle('hidden',tab!=='calc');
+  const n=selectedIds.size,visible=list.filter(r=>selectedIds.has(String(r.id))).length;
+  $('selectedCount').textContent='Выбрано: '+n+(n>visible&&tab==='calc'?' (вне фильтра: '+(n-visible)+')':'');
+  const locked=operationBusy||busy, wait=pendingFinancial(), invalid=criteriaInvalid();
+  $('selectAllFiltered').disabled=locked||wait||invalid||!list.length||list.every(r=>selectedIds.has(String(r.id)));
+  $('clearSelected').disabled=locked||!n;
+  $('bulkStatus').disabled=locked||!n||n>25;
+  $('exportSelected').disabled=locked||!n||n>20;
+  $('exportRegistry').disabled=locked||wait||invalid||!list.length||list.length>250;
+  $('refresh').disabled=locked;
+  $('selectionHint').textContent=wait?'Финансовый фильтр уточняется — дождитесь загрузки.':n>25?'За раз: статус до 25, расчёты XLSX до 20.':n>20?'Расчёты XLSX: до 20 листов за раз.':list.length>250?'Реестр: не более 250 строк за выгрузку.':'Реестр XLSX — все найденные по фильтрам.';
+  const check=$('pageSelect');if(check)check.indeterminate=current.some(r=>selectedIds.has(String(r.id)))&&!current.every(r=>selectedIds.has(String(r.id)));
+}
+function openStatusEditor(ids){
+  if(busy||operationBusy||!ids.length||ids.length>25)return;
+  const rows=ids.map(id=>data.calculations.find(r=>String(r.id)===String(id))).filter(Boolean);if(rows.length!==ids.length)return;
+  statusItems=rows.map(r=>({id:r.id,expected:r.status||''}));
+  $('statusScope').textContent=rows.length===1?rows[0].counterparty+' · '+(rows[0].statusLabel||'Не указан'):'Выбрано расчётов: '+rows.length+'. Статус будет изменён у всех выбранных, включая скрытые фильтром.';
+  $('nextStatus').innerHTML='<option value="">Выберите статус</option>'+Object.entries(data.dictionaries.statuses||{}).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+  $('statusError').textContent='';$('saveStatus').disabled=true;$('cancelStatus').disabled=false;$('statusModal').classList.remove('hidden');$('nextStatus').focus();
+}
+function closeStatusEditor(){if(statusSaving)return;$('statusModal').classList.add('hidden');statusItems=[];}
+function saveStatuses(){
+  const next=$('nextStatus').value;if(statusSaving||!next||!statusItems.length)return;
+  statusSaving=true;operationBusy=true;$('saveStatus').disabled=true;$('cancelStatus').disabled=true;$('nextStatus').disabled=true;$('statusError').textContent='Сохранение…';render();
+  const finish=()=>{statusSaving=false;operationBusy=false;$('cancelStatus').disabled=false;$('nextStatus').disabled=false;render();};
+  google.script.run.withSuccessHandler(result=>{
+    const requested=statusItems.slice();const got=new Map((Array.isArray(result)?result:[]).map(x=>[String(x.id),x]));let ok=0;const issues=[];
+    for(const req of requested){const row=data.calculations.find(r=>String(r.id)===String(req.id)),x=got.get(String(req.id));if(x&&(x.ok||x.conflict)&&row){row.status=x.status;row.statusLabel=x.statusLabel;row.updatedAt=x.updatedAt;row.updatedKey=x.updatedKey;}if(x&&x.ok){ok++;if(x.warning)issues.push((row?.counterparty||req.id)+': '+x.warning);}else issues.push((row?.counterparty||req.id)+': '+(x?.error||'Нет ответа сервера'));}
+    finish();closeStatusEditor();notice('Статус обновлён: '+ok+' из '+requested.length+(issues.length?' · '+issues.join('; '):''),issues.length>0);filters();render();
+  }).withFailureHandler(e=>{finish();$('statusError').textContent='Не удалось сохранить: '+errorMessage(e)+'. Обновите реестр перед повторной попыткой.';$('saveStatus').disabled=true;notice('Проверьте актуальные статусы после обновления.',true);}).homeRegistryChangeStatus(statusItems.slice(),next);
+}
+function exportRows(kind){
+  if(busy||operationBusy||tab!=='calc')return;
+  const ids=kind==='selected'?[...selectedIds].map(Number):currentRows().map(r=>r.id);
+  if(!ids.length||ids.length>(kind==='selected'?20:250)||kind==='registry'&&(pendingFinancial()||criteriaInvalid()))return;
+  operationBusy=true;$('downloadbar').classList.add('hidden');notice(kind==='selected'?'Формируем Excel с выбранными расчётами…':'Выгружаем реестр по текущим фильтрам…');render();
+  const done=r=>{operationBusy=false;render();if(!r||!r.url||!r.downloadUrl){notice('Сервер не вернул ссылку на файл.',true);return;}$('exportName').textContent=r.name;$('downloadLink').href=r.downloadUrl;$('driveLink').href=r.url;$('downloadbar').classList.remove('hidden');notice('Файл сохранён.');};
+  const fail=e=>{operationBusy=false;render();notice('Не удалось выгрузить: '+errorMessage(e),true);};
+  const runner=google.script.run.withSuccessHandler(done).withFailureHandler(fail);if(kind==='selected')runner.homeRegistryExportCalculations(ids);else runner.homeRegistryExportList(ids);
+}
+$('table').addEventListener('change',e=>{if(operationBusy||tab!=='calc')return;if(e.target.id==='pageSelect'){const list=currentRows().slice((page-1)*pageSize,page*pageSize);for(const r of list){if(e.target.checked)selectedIds.add(String(r.id));else selectedIds.delete(String(r.id));}render();}else if(e.target.dataset.selectId){const id=e.target.dataset.selectId;e.target.checked?selectedIds.add(id):selectedIds.delete(id);render();}});
+$('selectAllFiltered').onclick=()=>{if(operationBusy||pendingFinancial()||criteriaInvalid())return;currentRows().forEach(r=>selectedIds.add(String(r.id)));render();};$('clearSelected').onclick=()=>{if(!operationBusy){selectedIds.clear();render();}};
+$('bulkStatus').onclick=()=>openStatusEditor([...selectedIds]);$('exportSelected').onclick=()=>exportRows('selected');$('exportRegistry').onclick=()=>exportRows('registry');$('hideDownload').onclick=()=>$('downloadbar').classList.add('hidden');
+$('nextStatus').onchange=()=>{$('saveStatus').disabled=!$('nextStatus').value||statusSaving;};$('cancelStatus').onclick=closeStatusEditor;$('saveStatus').onclick=saveStatuses;
+$('query').addEventListener('input',()=>{clearTimeout(renderTimer);renderTimer=setTimeout(changeFilters,100)});filterIds.forEach(id=>$(id).addEventListener('input',()=>{if(id==='period'){if($('period').value==='custom'){$('extra').classList.remove('hidden');$('advanced').setAttribute('aria-expanded','true');}else{$('dateFrom').value='';$('dateTo').value='';}}else if(id==='dateFrom'||id==='dateTo')$('period').value='custom';changeFilters();}));$('columnpanel').addEventListener('change',e=>{if(e.target.dataset.col){const k=e.target.dataset.col;e.target.checked?shown.add(k):shown.delete(k);render();}});$('reset').onclick=reset;$('refresh').onclick=loadData;$('advanced').onclick=()=>toggle('extra','advanced');$('columns').onclick=()=>toggle('columnpanel','columns');$('prev').onclick=()=>{page--;render();$('tablewrap').scrollTop=0};$('next').onclick=()=>{page++;render();$('tablewrap').scrollTop=0};$('pageSize').onchange=()=>{pageSize=Number($('pageSize').value);page=1;render();};renderColumnPanel();filters();render();window.addEventListener('load',loadData);
+</script>
 </body>
 </html>
