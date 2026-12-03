@@ -116,6 +116,8 @@ function openOrderParametersDialog() {
 
 
   const initialData = {
+    sheetId: sheet.getSheetId(),
+    expectedStatus: String(meta.status || ''),
     counterparty: counterparty,
 
     purpose:
@@ -1573,6 +1575,8 @@ function openOrderParametersDialog() {
 
           function saveMeta() {
             const payload = {
+              sheetId: initial.sheetId,
+              expectedStatus: initial.expectedStatus,
               purpose:
                 getValue('purpose'),
 
@@ -1679,7 +1683,8 @@ function openOrderParametersDialog() {
 
             google.script.run
               .withSuccessHandler(
-                function() {
+                function(result) {
+                  if (result && result.warning) alert(result.warning);
                   google.script.host.close();
                 }
               )
@@ -1823,7 +1828,14 @@ function openOrderParametersDialog() {
 /**
  * Сохраняет параметры расчёта.
  */
-function saveOrderParametersFromDialog(
+function saveOrderParametersFromDialog(payload) {
+  const lock = LockService.getDocumentLock();
+  if (!lock.tryLock(10000)) throw new Error('Другой запрос обрабатывается. Повторите попытку.');
+  try { return saveOrderParametersLocked_(payload); }
+  finally { lock.releaseLock(); }
+}
+
+function saveOrderParametersLocked_(
   payload
 ) {
   const ss =
@@ -1840,8 +1852,16 @@ function saveOrderParametersFromDialog(
   }
 
 
-  const config =
-    getSheetConfig_(sheet);
+  if (!payload || String(sheet.getSheetId()) !== String(payload.sheetId) || typeof payload.expectedStatus !== 'string') {
+    throw new Error('Расчёт изменился или форма устарела. Откройте параметры заказа заново.');
+  }
+  const props = PropertiesService.getDocumentProperties();
+  const raw = props.getProperty(sheetConfigKey_(sheet));
+  const config = raw ? JSON.parse(raw) : getSheetConfig_(sheet);
+  if (!config || typeof config !== 'object' || Array.isArray(config) || (config.orderMeta != null && (typeof config.orderMeta !== 'object' || Array.isArray(config.orderMeta)))) throw new Error('Повреждены настройки расчёта.');
+  if (String(config.orderMeta?.status || '') !== payload.expectedStatus) throw new Error('Статус уже изменён. Откройте параметры заказа заново.');
+  const nextStatus = cleanOrderMetaText_(payload.status) || 'DRAFT';
+  if (!Object.prototype.hasOwnProperty.call(ORDER_META_CFG.STATUSES,nextStatus)) throw new Error('Неизвестный статус.');
 
   const current =
     ensureOrderMeta_(
@@ -1849,6 +1869,9 @@ function saveOrderParametersFromDialog(
       config
     );
 
+
+  const previousStatus = String(current.status || '');
+  const journal = previousStatus !== nextStatus ? homeEnsureStatusJournal_(ss) : null;
 
   const now =
     Utilities.formatDate(
@@ -2005,10 +2028,7 @@ function saveOrderParametersFromDialog(
         payload.source
       ),
 
-    status:
-      cleanOrderMetaText_(
-        payload.status
-      ) || 'DRAFT',
+    status: nextStatus,
 
     comment:
       cleanOrderMetaText_(
@@ -2082,9 +2102,9 @@ function saveOrderParametersFromDialog(
   );
 
 
-  updateOrderMetaDisplay_(
-    sheet
-  );
+  let warning = journal ? homeRecordStatusChange_(journal, sheet, previousStatus, nextStatus, 'Параметры заказа', props) : '';
+  try { updateOrderMetaDisplay_(sheet); }
+  catch (e) { warning = [warning, 'Параметры сохранены, но блок на листе не обновился: '+e.message].filter(Boolean).join('; '); }
 
 
   ss.toast(
@@ -2092,6 +2112,7 @@ function saveOrderParametersFromDialog(
     'ПАРАМЕТРЫ',
     4
   );
+  return {warning:warning};
 }
 
 

@@ -51,7 +51,7 @@ function createCorporateTkpFromActiveOffer() {
           status.textContent=result.message; button.disabled=false;document.querySelectorAll('input').forEach(x=>x.disabled=false);
           const confirm=document.createElement('button');confirm.textContent='Использовать сумму по текущим строкам';confirm.onclick=()=>generate(true);document.getElementById('links').appendChild(confirm);return;
         }
-        document.getElementById('options').style.display='none';status.textContent='ТКП готово\\n№ '+result.number+'\\nКонтрагент: '+result.counterparty+'\\nФормат: '+result.format+(result.validUntil?'\\nДействует до: '+result.validUntil:'');
+        document.getElementById('options').style.display='none';status.textContent='ТКП готово\\n№ '+result.number+'\\nКонтрагент: '+result.counterparty+'\\nФормат: '+result.format+(result.validUntil?'\\nДействует до: '+result.validUntil:'')+(result.registryWarning?'\\n'+result.registryWarning:'');
         [['Открыть PDF',result.pdfUrl],['Открыть ТКП',result.docUrl]].forEach(function(item){const a=document.createElement('a');a.textContent=item[0];a.href=item[1];a.className='link';a.target='_blank';document.getElementById('links').appendChild(a)});
       }).withFailureHandler(function(err){status.textContent='Ошибка: '+(err.message||err);button.disabled=false;document.querySelectorAll('input').forEach(x=>x.disabled=false);}).generateCorporateTkpForSheet(sheetId,chosen,confirmTotals);
     }
@@ -118,7 +118,15 @@ function generateCorporateTkpForSheet(sheetId, mode, confirmTotals) {
     corpTkpApplyPagination_(copy.getId(), mode, data, context);
     Utilities.sleep(700);
     pdf = folder.createFile(DriveApp.getFileById(copy.getId()).getAs(MimeType.PDF).setName(outputName+'.pdf'));
-    return {number,counterparty,validUntil,format,docUrl:copy.getUrl(),pdfUrl:pdf.getUrl()};
+    // Индексация не должна отменять уже успешно выпущенный документ.
+    let registryWarning = '';
+    try {
+      homeRegisterCorporateTkp_(sheet, copy.getId(), pdf.getId(), outputName, number, mode, now);
+    } catch (indexError) {
+      registryWarning = 'ТКП создано, но не внесено в реестр: ' + (indexError.message || indexError);
+      console.error(registryWarning);
+    }
+    return {number,counterparty,validUntil,format,docUrl:copy.getUrl(),pdfUrl:pdf.getUrl(),registryWarning};
   } catch (error) {
     // Не оставляем незавершённое официальное предложение в рабочей папке.
     if (pdf) try { pdf.setTrashed(true); } catch (e) { console.error(e); }

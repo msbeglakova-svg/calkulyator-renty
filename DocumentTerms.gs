@@ -44,6 +44,7 @@ function buildPublicOrderTerms_(sourceSheet) {
 
   return {
     version: DOCUMENT_TERMS_CFG.VERSION,
+    sourceCalculationId: sourceSheet.getSheetId(),
     paymentTerms: paymentTerms,
     deliveryTerms: deliveryTerms,
     deliveryDeadline: deliveryDeadline,
@@ -98,7 +99,10 @@ function saveDocumentTermsSnapshot_(documentSheet, terms) {
     .getDocumentProperties()
     .setProperty(
       getDocumentTermsPropertyKey_(documentSheet),
-      JSON.stringify(cleanTerms)
+      JSON.stringify(Object.assign({}, cleanTerms, {
+        sourceCalculationId: terms && terms.sourceCalculationId != null
+          ? Number(terms.sourceCalculationId) : null
+      }))
     );
 
   return cleanTerms;
