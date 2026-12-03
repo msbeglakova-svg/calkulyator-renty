@@ -2302,6 +2302,10 @@ function updateOrderMetaDisplay_(
       displayLastColumn
     );
 
+    // Карточка очищает всю служебную область: восстановить правую часть.
+    if (typeof updateDeliveryTermsDisplay_ === 'function') {
+      updateDeliveryTermsDisplay_(sheet, true);
+    }
     return;
   }
 
@@ -2694,6 +2698,11 @@ function updateOrderMetaDisplay_(
     displayLastColumn,
     dates.join(' · ')
   );
+
+  // После обновления левой карточки заново выводим сохранённую логистику.
+  if (typeof updateDeliveryTermsDisplay_ === 'function') {
+    updateDeliveryTermsDisplay_(sheet, true);
+  }
 }
 
 
@@ -2752,7 +2761,7 @@ function renderOrderMetaEmptyLine_(
     .setValue(
       'ПАРАМЕТРЫ ЗАКАЗА — не заполнены'
     )
-    .setBackground('#fff2cc')
+    .setBackground('#ffffd1')
     .setFontColor('#595959')
     .setFontFamily('Times New Roman')
     .setFontWeight('bold')
@@ -2845,7 +2854,7 @@ function renderOrderMetaTenderSection_(
 
   range
     .setValue(text)
-    .setBackground('#e7e6d5')
+    .setBackground('#eeece1')
     .setFontColor('#000000')
     .setFontFamily('Times New Roman')
     .setFontWeight('bold')
@@ -2939,8 +2948,8 @@ function renderOrderMetaTenderField_(
     .setValue(
       value || '—'
     )
-    .setBackground('#fffac7')
-    .setFontColor('#9c0006')
+    .setBackground('#ffffd1')
+    .setFontColor('#c00000')
     .setFontFamily('Times New Roman')
     .setFontStyle('italic')
     .setFontWeight('normal')

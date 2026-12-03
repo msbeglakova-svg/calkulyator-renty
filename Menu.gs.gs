@@ -1,281 +1,63 @@
 function onOpen() {
-  const ui =
-    SpreadsheetApp.getUi();
-
-
-  // ==========================================
-  // НОВЫЙ РАСЧЁТ
-  // ==========================================
-
-  const newCalculationMenu =
-    ui
-      .createMenu(
-        'Новый расчёт'
-      )
-
-      .addItem(
-        'С НМЦ',
-        'createNmcCalculation'
-      )
-
-      .addItem(
-        'Без НМЦ',
-        'createNoNmcCalculation'
-      );
-
-
-  // ==========================================
-  // ПОЗИЦИИ
-  // ==========================================
-
-  const positionsMenu =
-    ui
-      .createMenu(
-        'Позиции'
-      )
-
-      .addItem(
-        '＋ Добавить позицию',
-        'addProductRow'
-      )
-
-      .addItem(
-        '＋ Добавить несколько позиций',
-        'addMultipleProductRows'
-      )
-
-      .addSeparator()
-
-      .addItem(
-        '− Удалить позицию',
-        'deleteProductRow'
-      );
-
-
-  // ==========================================
-  // НМЦ
-  // ==========================================
-
-  const nmcMenu =
-    ui
-      .createMenu(
-        'НМЦ'
-      )
-
-      .addItem(
-        'НМЦ по позициям',
-        'setNmcPerItem'
-      )
-
-      .addItem(
-        'Задать общую НМЦ лота',
-        'setNmcTotal'
-      )
-
-      .addItem(
-        'Распределить общую НМЦ по товарам',
-        'distributeActiveTotalNmc'
-      );
-
-
-  // ==========================================
-  // ДОСТАВКА И ЛОГИСТИКА
-  // ==========================================
-
-  const deliveryMenu =
-    ui
-      .createMenu(
-        'Доставка и логистика'
-      )
-
-      .addItem(
-        'Параметры доставки и логистики',
-        'openDeliveryTermsDialog'
-      )
-
-      .addSeparator()
-
-      .addItem(
-        'Отключить доставку',
-        'setDeliveryNone'
-      );
-
-
-  // ==========================================
-  // ЦЕНЫ
-  // ==========================================
-
-  const pricesMenu =
-    ui
-      .createMenu(
-        'Цены'
-      )
-
-      .addItem(
-        'Рассчитать по прайсу',
-        'openPriceByLotDialog'
-      )
-
-      .addItem(
-        'Скидка на текущий лот',
-        'openLotDiscountDialog'
-      );
-
-
-  // ==========================================
-  // ДОКУМЕНТЫ
-  // ==========================================
-
-  const documentsMenu =
-    ui
-      .createMenu(
-        'Документы'
-      )
-
-      .addItem(
-        'Сформировать КП',
-        'createCommercialOffer'
-      )
-
-      .addItem(
-        'Сформировать предложение для тендера',
-        'createTenderOffer'
-      )
-
-      .addItem(
-        'Сформировать счёт',
-        'createInvoiceSheet'
-      )
-
-      .addSeparator()
-
-      .addItem(
-        'Подгрузить фото в КП / тендер',
-        'loadPhotosToActiveOffer'
-      )
-
-      .addSeparator()
-
-      .addItem(
-        'Выгрузить КП / тендер в XLSX',
-        'downloadActiveOfferAsXlsx'
-      )
-
-      .addItem(
-        'Выгрузить КП / тендер в PDF',
-        'downloadActiveOfferAsPdf'
-      )
-
-      .addItem(
-        'Сформировать ТКП на фирменном бланке',
-        'createCorporateTkpFromActiveOffer'
-      );
-
-
-  // ==========================================
-  // ГЛАВНОЕ МЕНЮ РЕНТА
-  // ==========================================
-
-  const menu =
-    ui
-      .createMenu(
-        'РЕНТА'
-      )
-
-      .addSubMenu(
-        newCalculationMenu
-      )
-
-      .addSubMenu(
-        positionsMenu
-      )
-
-      .addSeparator()
-
-      .addItem(
-        'Задать целевую ренту',
-        'setTargetRent'
-      )
-
-      .addItem(
-        'Параметры заказа',
-        'openOrderParametersDialog'
-      )
-
-      .addItem(
-        'Справочник шаблонов заказа',
-        'openOrderParameterTemplatesSheet'
-      )
-
-      .addSubMenu(
-        pricesMenu
-      )
-
-      .addSubMenu(
-        nmcMenu
-      )
-
-      .addSubMenu(
-        deliveryMenu
-      )
-
-      .addSeparator()
-
-      .addSubMenu(
-        documentsMenu
-      );
-
-
-  // ==========================================
-  // СОХРАНЕНИЕ САМОГО РАСЧЁТА
-  // ==========================================
-
-  if (
-    typeof saveActiveSheetAsXlsx ===
-    'function'
-  ) {
-
-    menu
-      .addSeparator()
-
-      .addItem(
-        'Сохранить расчёт в XLSX',
-        'saveActiveSheetAsXlsx'
-      );
-  }
-
-
-  // ==========================================
-  // МЕНЮ / НАВИГАЦИЯ
-  // ==========================================
-
-  ui
-    .createMenu(
-      'МЕНЮ'
-    )
-
-    .addItem(
-      '☰ Открыть боковую панель',
-      'showRentDashboard'
-    )
-
-    .addItem(
-      '⌂ Открыть ГЛАВНУЮ',
-      'openHomeSheet'
-    )
-
+  const ui = SpreadsheetApp.getUi();
+
+  // Навигация и поиск
+  ui.createMenu('ПОИСК')
+    .addItem('Найти расчёт или документ', 'showRentDashboard')
+    .addItem('Открыть ГЛАВНУЮ', 'openHomeSheet')
     .addSeparator()
-
-    .addItem(
-      'Инструкция',
-      'buildInstructionSheet'
-    )
-
+    .addItem('Инструкция', 'buildInstructionSheet')
     .addToUi();
 
+  // Создание расчёта и товарные позиции
+  ui.createMenu('РАСЧЁТ')
+    .addItem('Новый расчёт с НМЦ', 'createNmcCalculation')
+    .addItem('Новый расчёт без НМЦ', 'createNoNmcCalculation')
+    .addSeparator()
+    .addItem('Добавить позицию', 'addProductRow')
+    .addItem('Добавить несколько позиций', 'addMultipleProductRows')
+    .addItem('Удалить позицию', 'deleteProductRow')
+    .addToUi();
 
-  // РЕНТА идёт сразу после МЕНЮ.
-  menu.addToUi();
+  // Параметры заказа и логистика
+  ui.createMenu('ЗАКАЗ')
+    .addItem('Параметры заказа', 'openOrderParametersDialog')
+    .addItem('Параметры доставки и логистики', 'openDeliveryTermsDialog')
+    .addItem('Отключить доставку', 'setDeliveryNone')
+    .addSeparator()
+    .addItem('Справочник шаблонов заказа', 'openOrderParameterTemplatesSheet')
+    .addToUi();
+
+  // Ценообразование и НМЦ
+  ui.createMenu('РЕНТА')
+    .addItem('Задать целевую ренту', 'setTargetRent')
+    .addItem('Рассчитать по прайсу', 'openPriceByLotDialog')
+    .addItem('Скидка на текущий лот', 'openLotDiscountDialog')
+    .addSeparator()
+    .addItem('НМЦ по позициям', 'setNmcPerItem')
+    .addItem('Задать общую НМЦ лота', 'setNmcTotal')
+    .addItem('Распределить общую НМЦ по товарам', 'distributeActiveTotalNmc')
+    .addToUi();
+
+  // Документы для клиента
+  ui.createMenu('ДОКУМЕНТЫ')
+    .addItem('Сформировать КП', 'createCommercialOffer')
+    .addItem('Сформировать предложение для тендера', 'createTenderOffer')
+    .addItem('Сформировать счёт', 'createInvoiceSheet')
+    .addSeparator()
+    .addItem('Подгрузить фото в КП / тендер', 'loadPhotosToActiveOffer')
+    .addItem('ТКП на фирменном бланке (А / Б)', 'createCorporateTkpFromActiveOffer')
+    .addSeparator()
+    .addItem('Выгрузить КП / тендер в XLSX', 'downloadActiveOfferAsXlsx')
+    .addItem('Выгрузить КП / тендер в PDF', 'downloadActiveOfferAsPdf')
+    .addToUi();
+
+  // Экспорт самого расчёта (сохраняем прежнюю проверку наличия функции)
+  if (typeof saveActiveSheetAsXlsx === 'function') {
+    ui.createMenu('ЭКСПОРТ')
+      .addItem('Сохранить расчёт в XLSX', 'saveActiveSheetAsXlsx')
+      .addToUi();
+  }
 }
 
 

@@ -172,6 +172,12 @@ function openDeliveryTermsDialog() {
     destination:
       terms.destination || '',
 
+    city: terms.city || '',
+    receiving: terms.receiving || 'FREE_TEXT',
+    payer: terms.payer || '',
+    carrierChoice: typeof terms.carrierChoice === 'string' ? terms.carrierChoice : (terms.tkName ? 'LEGACY' : 'AUTO'),
+    legacyCarrier: terms.tkName || '',
+
     options:
       options,
 
@@ -480,6 +486,8 @@ function openDeliveryTermsDialog() {
       font-weight: 700;
     }
 
+    .warning { color:#92400e; background:#fff7ed; }
+    .primary:disabled { opacity:.55; cursor:default; }
     .status {
       min-height: 16px;
       margin-top: 8px;
@@ -532,22 +540,22 @@ function openDeliveryTermsDialog() {
 
           <select
             id="type"
-            onchange="renderTermsFields(); renderClientPreview();"
+            onchange="onRouteChange()"
           >
             <option value="PICKUP">
               Самовывоз со склада Поставщика
             </option>
 
             <option value="MOSCOW">
-              Доставка силами Поставщика по адресу
+              Доставка нашим курьером по адресу
             </option>
 
             <option value="TO_TK">
-              Доставка до терминала транспортной компании
+              Бесплатно до терминала ТК отправления
             </option>
 
             <option value="BY_TK">
-              Отправка транспортной компанией
+              Отправка транспортной компанией (межгород)
             </option>
           </select>
         </div>
@@ -559,7 +567,7 @@ function openDeliveryTermsDialog() {
         id="addressBlock"
         style="margin-top:10px;"
       >
-        <label>Адрес доставки / терминала</label>
+        <label id="addressLabel">Адрес доставки</label>
 
         <textarea
           id="address"
@@ -574,21 +582,36 @@ function openDeliveryTermsDialog() {
         id="destinationBlock"
         style="margin-top:10px;"
       >
-        <label>Пункт / адрес назначения</label>
+        <div class="grid-2" style="margin-bottom:10px">
+          <div><label>Город назначения (если известен)</label>
+            <input id="city" placeholder="Оренбург" oninput="renderClientPreview()"></div>
+          <div><label>Место получения</label>
+            <select id="receiving" onchange="renderClientPreview()">
+              <option value="FREE_TEXT">Пункт / адрес (свободный ввод)</option>
+              <option value="TERMINAL">Терминал ТК</option>
+              <option value="DOOR">Адрес получателя</option>
+            </select></div>
+        </div>
+        <label>Адрес или пункт назначения (без повторного ввода ТК)</label>
 
         <textarea
           id="destination"
           rows="2"
-          placeholder="Например: терминал ТК в г. Казань или полный адрес"
+          placeholder="Улица, дом или название пункта. Можно оставить пустым, если указан город."
           oninput="renderClientPreview()"
         ></textarea>
       </div>
 
 
-      <div
-        id="clientPreview"
-        class="preview"
-      ></div>
+      <div id="payerBlock" style="margin-top:10px">
+        <label>Кто оплачивает перевозку ТК?</label>
+        <select id="payer" onchange="onPayerChange()">
+          <option value="">Не указано / по согласованию</option>
+          <option value="SELLER">Поставщик (мы)</option>
+          <option value="BUYER">Покупатель</option>
+        </select>
+      </div>
+      <div id="routeHint" class="preview"></div>
 
     </div>
 
@@ -596,7 +619,160 @@ function openDeliveryTermsDialog() {
     <div class="section">
 
       <div class="section-title">
-        2. Параметры груза
+        2. Расчёт от отдела логистики
+      </div>
+
+
+      <div class="quote-head">
+        <div>ТК / перевозчик</div>
+        <div>Стоимость, ₽ с НДС</div>
+        <div>Срок</div>
+        <div>Комментарий</div>
+        <div></div>
+      </div>
+
+
+      <div id="quotes"></div>
+
+
+      <button
+        class="secondary"
+        type="button"
+        onclick="addQuote()"
+      >
+        + Добавить вариант
+      </button>
+      <div id="carrierBlock" style="margin-top:12px">
+        <label>ТК для условий доставки в документах</label>
+        <select id="carrierChoice" onchange="renderClientPreview()"></select>
+        <div class="preview">Название ТК берётся из вариантов выше. Для ручной суммы или расходов 0 ₽ можно отдельно выбрать перевозчика.</div>
+      </div>
+
+    </div>
+
+
+    <div class="section">
+
+      <div class="section-title">
+        3. Стоимость доставки в расчёт
+      </div>
+
+
+      <div class="grid-2">
+
+        <div>
+          <label>Правило выбора</label>
+
+          <select
+            id="strategy"
+            onchange="renderDecisionControls(); updateDecisionPreview();"
+          >
+            <option value="NONE">
+              Не включать доставку в расчёт
+            </option>
+
+            <option value="MIN">
+              Самый дешёвый вариант
+            </option>
+
+            <option value="MAX">
+              Самый дорогой вариант
+            </option>
+
+            <option value="SELECTED">
+              Конкретный вариант
+            </option>
+
+            <option value="MANUAL">
+              Ввести сумму вручную
+            </option>
+          </select>
+        </div>
+
+
+        <div id="selectedOptionBlock">
+          <label>Выбранный вариант</label>
+
+          <select
+            id="selectedOptionId"
+            onchange="updateDecisionPreview()"
+          ></select>
+        </div>
+
+
+        <div id="manualAmountBlock">
+          <label>Сумма вручную, ₽ с НДС</label>
+
+          <input
+            id="manualAmount"
+            type="text"
+            inputmode="decimal"
+            placeholder="Например: 48 000"
+            oninput="updateDecisionPreview()"
+          >
+        </div>
+
+      </div>
+
+
+      <div
+        id="decisionPreview"
+        class="decision"
+      ></div>
+      <div id="costWarning" class="preview hidden"></div>
+
+      <div class="section-title" style="margin-top:16px;">
+        При применении доставки
+      </div>
+
+
+      <div class="radio-grid">
+
+        <label class="radio-card">
+          <input
+            type="radio"
+            name="calcMode"
+            value="KEEP_PRICE"
+            onchange="updateDecisionPreview()"
+          >
+
+          <b>Оставить текущие цены</b><br>
+
+          <span style="font-size:11px;color:#64748b;">
+            Цены товара не меняются. Доставка один раз учитывается в расчёте и уменьшает фактическую ренту.
+          </span>
+        </label>
+
+
+        <label class="radio-card">
+          <input
+            type="radio"
+            name="calcMode"
+            value="KEEP_RENT"
+            onchange="updateDecisionPreview()"
+          >
+
+          <b>Сохранить текущую ренту</b><br>
+
+          <span style="font-size:11px;color:#64748b;">
+            Текущая рента запоминается перед применением доставки, цены пересчитываются один раз.
+          </span>
+        </label>
+
+      </div>
+
+    </div>
+
+
+    <div class="section">
+      <div class="section-title">4. Формулировка для КП и ТКП</div>
+      <div id="clientPreview" class="preview" style="margin-top:0"></div>
+    </div>
+
+    <div class="section">
+
+      <div class="section-title">
+        5. Параметры груза
       </div>
 
       <div
@@ -663,153 +839,6 @@ function openDeliveryTermsDialog() {
     </div>
 
 
-    <div class="section">
-
-      <div class="section-title">
-        3. Варианты логистики
-      </div>
-
-
-      <div class="quote-head">
-        <div>ТК / перевозчик</div>
-        <div>Стоимость, ₽ с НДС</div>
-        <div>Срок</div>
-        <div>Комментарий</div>
-        <div></div>
-      </div>
-
-
-      <div id="quotes"></div>
-
-
-      <button
-        class="secondary"
-        type="button"
-        onclick="addQuote()"
-      >
-        + Добавить вариант
-      </button>
-
-    </div>
-
-
-    <div class="section">
-
-      <div class="section-title">
-        4. Стоимость доставки в расчёт
-      </div>
-
-
-      <div class="grid-2">
-
-        <div>
-          <label>Правило выбора</label>
-
-          <select
-            id="strategy"
-            onchange="renderDecisionControls(); updateDecisionPreview();"
-          >
-            <option value="NONE">
-              Без доставки
-            </option>
-
-            <option value="MIN">
-              Самый дешёвый вариант
-            </option>
-
-            <option value="MAX">
-              Самый дорогой вариант
-            </option>
-
-            <option value="SELECTED">
-              Конкретный вариант
-            </option>
-
-            <option value="MANUAL">
-              Ввести сумму вручную
-            </option>
-          </select>
-        </div>
-
-
-        <div id="selectedOptionBlock">
-          <label>Выбранный вариант</label>
-
-          <select
-            id="selectedOptionId"
-            onchange="updateDecisionPreview()"
-          ></select>
-        </div>
-
-
-        <div id="manualAmountBlock">
-          <label>Сумма вручную, ₽ с НДС</label>
-
-          <input
-            id="manualAmount"
-            type="text"
-            inputmode="decimal"
-            placeholder="Например: 48 000"
-            oninput="updateDecisionPreview()"
-          >
-        </div>
-
-      </div>
-
-
-      <div
-        id="decisionPreview"
-        class="decision"
-      ></div>
-
-    </div>
-
-
-    <div class="section">
-
-      <div class="section-title">
-        5. При применении доставки
-      </div>
-
-
-      <div class="radio-grid">
-
-        <label class="radio-card">
-          <input
-            type="radio"
-            name="calcMode"
-            value="KEEP_PRICE"
-            onchange="updateDecisionPreview()"
-          >
-
-          <b>Оставить текущие цены</b><br>
-
-          <span style="font-size:11px;color:#64748b;">
-            Цены товара не меняются. Доставка один раз учитывается в расчёте и уменьшает фактическую ренту.
-          </span>
-        </label>
-
-
-        <label class="radio-card">
-          <input
-            type="radio"
-            name="calcMode"
-            value="KEEP_RENT"
-            onchange="updateDecisionPreview()"
-          >
-
-          <b>Сохранить текущую ренту</b><br>
-
-          <span style="font-size:11px;color:#64748b;">
-            Текущая рента запоминается перед применением доставки, цены пересчитываются один раз.
-          </span>
-        </label>
-
-      </div>
-
-    </div>
-
-
     <div class="actions">
 
       <button
@@ -848,6 +877,8 @@ function openDeliveryTermsDialog() {
     const pickupAddress =
       ${pickupAddressJson};
 
+    const buildDeliveryText = ${buildDeliveryTermsV2Text_.toString()};
+
     let quotes =
       Array.isArray(initial.options)
         ? initial.options.map(function(item) {
@@ -871,7 +902,7 @@ function openDeliveryTermsDialog() {
 
 
     function escapeHtml(value) {
-      return String(value || '')
+      return String(value == null ? '' : value)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -882,13 +913,14 @@ function openDeliveryTermsDialog() {
 
     function normalizeNumber(value) {
       const cleaned =
-        String(value || '')
+        String(value == null ? '' : value)
           .trim()
           .replace(/\\u00A0/g, '')
           .replace(/\\u202F/g, '')
           .replace(/\\s/g, '')
           .replace(',', '.');
 
+      if (!cleaned) return null;
       const number =
         Number(cleaned);
 
@@ -1203,70 +1235,69 @@ function openDeliveryTermsDialog() {
 
 
     function renderTermsFields() {
-      const type =
-        textValue('type');
-
-      byId('addressBlock')
-        .style.display =
-          (
-            type === 'MOSCOW' ||
-            type === 'TO_TK'
-          )
-            ? 'block'
-            : 'none';
-
-      byId('destinationBlock')
-        .style.display =
-          type === 'BY_TK'
-            ? 'block'
-            : 'none';
+      const type = textValue('type');
+      const isTk = type === 'TO_TK' || type === 'BY_TK';
+      byId('addressBlock').style.display = type === 'MOSCOW' || type === 'TO_TK' ? 'block' : 'none';
+      byId('addressLabel').textContent = type === 'TO_TK' ? 'Адрес терминала отправления (необязательно)' : 'Адрес получателя';
+      byId('destinationBlock').style.display = type === 'BY_TK' ? 'block' : 'none';
+      byId('payerBlock').style.display = type === 'BY_TK' ? 'block' : 'none';
+      byId('carrierBlock').style.display = isTk ? 'block' : 'none';
+      byId('routeHint').textContent = type === 'PICKUP' ? pickupAddress :
+        type === 'TO_TK' || type === 'BY_TK' ? 'Доставка нашим транспортом до ТК отправления — бесплатно.' :
+        'Расходы на курьера можно указать вручную или выбрать 0 ₽.';
     }
 
-
-    function renderClientPreview() {
-      const type =
-        textValue('type');
-
-      const address =
-        textValue('address');
-
-      const destination =
-        textValue('destination');
-
-      let text = '';
-
-
-      if (type === 'PICKUP') {
-        text =
-          'Самовывоз со склада Поставщика по адресу: ' +
-          pickupAddress;
+    function onRouteChange() {
+      const type = textValue('type');
+      // Only a deliberate change of route selects the zero-cost rule.
+      // Opening an old calculation never modifies the saved strategy.
+      if (type === 'PICKUP' || type === 'TO_TK' || (type === 'BY_TK' && textValue('payer') === 'BUYER')) {
+        byId('strategy').value = 'NONE';
       }
+      renderTermsFields();
+      renderDecisionControls();
+      updateDecisionPreview();
+    }
 
+    function onPayerChange() {
+      if (textValue('payer') === 'BUYER') byId('strategy').value = 'NONE';
+      renderDecisionControls();
+      updateDecisionPreview();
+    }
 
-      if (type === 'MOSCOW') {
-        text =
-          'Доставка силами Поставщика по адресу: ' +
-          (address || '...');
+    function currentCarrier(decision) {
+      const choice = textValue('carrierChoice');
+      if (choice === 'AUTO') {
+        const named = quotes.filter(q => q.tkName);
+        return decision.option ? decision.option.tkName : (named.length === 1 ? named[0].tkName : '');
       }
+      if (choice === 'LEGACY') return initial.legacyCarrier || '';
+      const item = quotes.find(q => String(q.id) === choice);
+      return item ? item.tkName : '';
+    }
 
+    function rebuildCarrierOptions() {
+      const select = byId('carrierChoice');
+      const previous = select.options.length ? select.value : (typeof initial.carrierChoice === 'string' ? initial.carrierChoice : 'AUTO');
+      select.innerHTML = '<option value="AUTO">Автоматически (из расчёта или единственная ТК)</option>' +
+        '<option value="">Не указывать / пока не выбрана</option>' +
+        (initial.legacyCarrier ? '<option value="LEGACY">' + escapeHtml(initial.legacyCarrier) + ' (сохранённая ТК)</option>' : '') +
+        quotes.filter(q => q.tkName).map(q => '<option value="' + escapeHtml(q.id) + '">' + escapeHtml(quoteLabel(q)) + '</option>').join('');
+      select.value = Array.from(select.options).some(o => o.value === previous) ? previous : '';
+    }
 
-      if (type === 'TO_TK') {
-        text =
-          'Доставка силами Поставщика до терминала транспортной компании' +
-          (address ? ' по адресу: ' + address : '.');
-      }
-
-
-      if (type === 'BY_TK') {
-        text =
-          'Отправка транспортной компанией до ' +
-          (destination || 'пункта / адреса назначения');
-      }
-
-
-      byId('clientPreview')
-        .textContent =
-          text;
+    function renderClientPreview(decision) {
+      decision = decision || resolveClientDecision();
+      const type = textValue('type');
+      byId('clientPreview').textContent = buildDeliveryText({
+        type: type,
+        address: textValue('address'),
+        destination: textValue('destination'),
+        city: textValue('city'),
+        receiving: textValue('receiving'),
+        payer: type === 'BY_TK' ? textValue('payer') : '',
+        tkName: currentCarrier(decision)
+      }, pickupAddress);
     }
 
 
@@ -1390,7 +1421,7 @@ function openDeliveryTermsDialog() {
                   '<div>' +
                     '<input class="qAmount" type="text" inputmode="decimal" ' +
                     'placeholder="48 000" value="' +
-                    escapeHtml(item.amount || '') +
+                    escapeHtml(item.amount === null || item.amount === undefined ? '' : item.amount) +
                     '">' +
                   '</div>' +
 
@@ -1521,6 +1552,7 @@ function openDeliveryTermsDialog() {
         select.value =
           previous;
       }
+      rebuildCarrierOptions();
     }
 
 
@@ -1582,7 +1614,7 @@ function openDeliveryTermsDialog() {
       if (strategy === 'NONE') {
         return {
           amount: 0,
-          label: 'Без доставки'
+          label: 'Расходы не включены'
         };
       }
 
@@ -1610,6 +1642,7 @@ function openDeliveryTermsDialog() {
         return {
           amount:
             usable[0].amount,
+          option: usable[0].item,
 
           label:
             (
@@ -1656,6 +1689,7 @@ function openDeliveryTermsDialog() {
         return {
           amount:
             found.amount,
+          option: found.item,
 
           label:
             'Выбранный вариант' +
@@ -1679,7 +1713,7 @@ function openDeliveryTermsDialog() {
 
         return {
           amount:
-            amount,
+            amount !== null && amount >= 0 ? amount : null,
 
           label:
             amount === null
@@ -1746,6 +1780,15 @@ function openDeliveryTermsDialog() {
               ? 'При применении: сохраняем текущую ренту, цены пересчитаются один раз.'
               : 'При применении: текущие цены не меняем, рента изменится из-за доставки.'
           );
+      const type = textValue('type');
+      const free = type === 'PICKUP' || type === 'TO_TK' || (type === 'BY_TK' && textValue('payer') === 'BUYER');
+      const warning = byId('costWarning');
+      const conflict = free && textValue('strategy') !== 'NONE';
+      const pending = type === 'BY_TK' && textValue('payer') === 'SELLER' && textValue('strategy') === 'NONE';
+      warning.classList.toggle('hidden', !(conflict || pending));
+      warning.classList.toggle('warning', conflict || pending);
+      warning.textContent = conflict ? 'Для этого условия выбери «Не включать доставку в расчёт». Старая сумма не изменится, пока ты не нажмёшь «Сохранить и применить».' : pending ? 'Перевозку оплачиваем мы, но транспортные расходы пока не включены в ренту. Проверь перед отправкой предложения.' : '';
+      renderClientPreview(decision);
     }
 
 
@@ -1770,6 +1813,12 @@ function openDeliveryTermsDialog() {
           textValue(
             'destination'
           ),
+
+        city: textValue('city'),
+        receiving: textValue('receiving'),
+        payer: textValue('payer'),
+        carrierChoice: textValue('carrierChoice'),
+        termsVersion: 2,
 
         options:
           quotes,
@@ -1808,6 +1857,13 @@ function openDeliveryTermsDialog() {
           'status'
         );
 
+      const decision = resolveClientDecision();
+      const type = textValue('type');
+      if (decision.amount === null) { status.textContent = 'Укажи корректную сумму или выбери вариант со стоимостью.'; return; }
+      if ((type === 'PICKUP' || type === 'TO_TK' || (type === 'BY_TK' && textValue('payer') === 'BUYER')) && textValue('strategy') !== 'NONE') {
+        status.textContent = 'Для выбранных условий установи «Не включать доставку в расчёт».';
+        return;
+      }
       button.disabled =
         true;
 
@@ -1858,6 +1914,10 @@ function openDeliveryTermsDialog() {
     byId('destination').value =
       initial.destination || '';
 
+    byId('city').value = initial.city || '';
+    byId('receiving').value = initial.receiving || 'FREE_TEXT';
+    byId('payer').value = initial.payer || '';
+
     byId('logisticsSummary')
       .textContent =
         initial.logisticsSummary ||
@@ -1904,7 +1964,6 @@ function openDeliveryTermsDialog() {
 
 
     renderTermsFields();
-    renderClientPreview();
     renderQuotes();
     renderDecisionControls();
     updateDecisionPreview();
@@ -2003,15 +2062,22 @@ function saveDeliveryTermsFromDialog(
   };
 
 
-  validateDeliveryTerms_(
-    terms
-  );
+  const newTerms = Number(payload.termsVersion) === 2;
+  if (newTerms) {
+    terms.version = 2;
+    terms.city = cleanDeliveryText_(payload.city);
+    terms.receiving = ['TERMINAL', 'DOOR', 'FREE_TEXT'].includes(payload.receiving) ? payload.receiving : 'FREE_TEXT';
+    terms.payer = type === 'BY_TK' && ['SELLER', 'BUYER'].includes(payload.payer) ? payload.payer : '';
+    terms.carrierChoice = cleanDeliveryText_(payload.carrierChoice);
+  }
+  validateDeliveryTerms_(terms);
 
 
   const options =
     normalizeDeliveryOptions_(
       payload.options,
-      true
+      true,
+      newTerms
     );
 
 
@@ -2023,11 +2089,27 @@ function saveDeliveryTermsFromDialog(
     );
 
 
-  const resolved =
-    resolveDeliverySelection_(
-      selection,
-      options
-    );
+  // Existing resolver unchanged. Exclude only quotes with no known price.
+  const pricedOptions = newTerms ? options.filter(item => item.amount !== '' && item.amount !== null && item.amount !== undefined) : options;
+  if (newTerms && selection.strategy === DELIVERY_SELECTION_CFG.MANUAL && !cleanDeliveryText_(String(payload.selection && payload.selection.manualAmount != null ? payload.selection.manualAmount : ''))) {
+    throw new Error('Укажи сумму доставки вручную.');
+  }
+  const resolved = resolveDeliverySelection_(selection, pricedOptions);
+  if (newTerms) {
+    const free = type === 'PICKUP' || type === 'TO_TK' || (type === 'BY_TK' && terms.payer === 'BUYER');
+    if (free && selection.strategy !== DELIVERY_SELECTION_CFG.NONE) {
+      throw new Error('Для выбранных условий установи «Не включать доставку в расчёт».');
+    }
+    if (type === 'TO_TK' || type === 'BY_TK') {
+      const named = options.filter(item => item.tkName);
+      const carrier = terms.carrierChoice === 'AUTO' ? (resolved.option || (named.length === 1 ? named[0] : null)) : options.find(item => String(item.id) === terms.carrierChoice);
+      if (terms.carrierChoice === 'LEGACY') {
+        terms.tkName = cleanDeliveryText_((getSheetConfig_(sheet).deliveryTerms || {}).tkName);
+      } else {
+        terms.tkName = carrier ? carrier.tkName : '';
+      }
+    }
+  }
 
 
   const calcMode =
@@ -2230,7 +2312,8 @@ function saveDeliveryTermsFromDialog(
 
 function normalizeDeliveryOptions_(
   source,
-  strict
+  strict,
+  allowPending
 ) {
   const raw =
     Array.isArray(source)
@@ -2323,6 +2406,7 @@ function normalizeDeliveryOptions_(
 
       if (
         strict &&
+        (!allowPending || amountText !== '') &&
         (
           amount === null ||
           !Number.isFinite(amount) ||
@@ -2678,6 +2762,10 @@ function getDeliveryTermsText_(
     config.deliveryTerms || {};
 
 
+  if (Number(terms.version) === 2) {
+    return buildDeliveryTermsV2Text_(terms, DELIVERY_TERMS_CFG.PICKUP_ADDRESS);
+  }
+
   const type =
     terms.type ||
     (
@@ -3022,169 +3110,184 @@ function getDeliverySearchText_(
 // ВИДИМЫЙ БЛОК НА ЛИСТЕ РАСЧЁТА
 // =====================================================
 
-function updateDeliveryTermsDisplay_(
-  sheet
-) {
-  if (
-    !sheet ||
-    !inferSheetType_(
-      sheet
-    )
-  ) {
-    return;
+// Только отображение. Не меняет config, товарные строки, цены или ренту.
+function updateDeliveryTermsDisplay_(sheet, force) {
+  if (!sheet || !inferSheetType_(sheet)) return;
+  const layout = getLayout_(sheet);
+  const map = getRentColumnMap_(sheet);
+  if (!map) return;
+  const config = getSheetConfig_(sheet);
+  // Убираем только прежнюю верхнюю сводку логистики на текущих расчётных листах.
+  // Не трогаем чужие заголовки, будущие шаблоны, высоту строк и название клиента.
+  const leftTitle = String(sheet.getRange('H2').getDisplayValue()).trim();
+  const rightTitle = String(sheet.getRange('J2').getDisplayValue()).trim();
+  const oldSummary = leftTitle === 'ДОСТАВКА И ЛОГИСТИКА' ||
+    (leftTitle === 'Транспорт, ₽ с НДС' && rightTitle === '% логистики от лота');
+  if (oldSummary) {
+    const upperBlock = sheet.getRange('H2:K3');
+    const hasForeignMerge = upperBlock.getMergedRanges().some(r =>
+      r.getRow() < 2 || r.getLastRow() > 3 || r.getColumn() < 8 || r.getLastColumn() > 11);
+    if (!hasForeignMerge) upperBlock.breakApart().clearContent().clearFormat();
   }
+  try {
+    renderDeliveryQuotesDisplay_(sheet, config, layout, map, force);
+  } catch (error) {
+    // Расчёт уже применён; ошибка оформления не должна выглядеть как ошибка расчёта.
+    sheet.getParent().toast('Не удалось обновить таблицу логистов: ' + error.message, 'ЛОГИСТИКА', 8);
+  }
+}
 
+// Формируем план отображения из сохранённых данных, не выбирая тариф повторно.
+function buildDeliveryQuotesDisplayPlan_(config, deliveryText, logisticsText) {
+  const options = normalizeDeliveryOptions_(config.deliveryOptions);
+  const terms = config.deliveryTerms || {};
+  const selection = config.deliverySelection || {};
+  const total = config.deliveryMode === RENT_CFG.DELIVERY_TOTAL ?
+    (Number(config.deliveryTotal) || 0) : 0;
+  const strategy = total > 0 ? (selection.strategy || 'MANUAL') : 'NONE';
+  const labels = {NONE:'Не включать доставку в расчёт',MIN:'Самый дешёвый вариант',
+    MAX:'Самый дорогой вариант',SELECTED:'Конкретный вариант',MANUAL:'Сумма вручную'};
+  const chosen = ['MIN','MAX','SELECTED'].includes(strategy) ? options.find(o =>
+    String(o.id) === String(selection.resolvedOptionId || '') && o.amount !== '' &&
+    Math.abs(Number(o.amount) - total) < 0.005) : null;
+  const rows = [{kind:'title', values:['РАСЧЁТ ОТ ОТДЕЛА ЛОГИСТИКИ']},
+    {kind:'header', values:['ТК / перевозчик','Стоимость, ₽ с НДС','Срок','Комментарий']}];
+  if (!options.length) rows.push({kind:'full', values:['Варианты логистики не внесены']});
+  options.forEach(o => rows.push({kind: 'quote', selected: !!chosen && String(chosen.id) === String(o.id),
+    values:[(chosen && String(chosen.id) === String(o.id) ? '✓ ' : '') + (o.tkName || '—'), o.amount === '' ? 'Не рассчитано' : Number(o.amount), o.term || '—', o.comment || '—']}));
+  rows.push({kind:'total', values:['Принято в расчёт, ₽', total]});
+  const method = chosen ? (labels[strategy] + ' — ' + (chosen.tkName || 'ТК')) :
+    (total > 0 ? (strategy === 'MANUAL' ? labels.MANUAL : 'Сумма в расчёте') : labels.NONE);
+  rows.push({kind:'full', values:[method]});
+  if (terms.tkName) rows.push({kind:'full', values:['ТК для документов: ' + terms.tkName]});
+  rows.push({kind:'section', values:['УСЛОВИЯ ДОСТАВКИ']});
+  rows.push({kind:'full', values:[deliveryText || 'Условия доставки не заданы.']});
+  rows.push({kind:'section', values:['ПАРАМЕТРЫ ГРУЗА']});
+  rows.push({kind:'full', values:[logisticsText || 'Параметры груза пока недоступны.']});
+  return rows;
+}
 
-  const config =
-    getSheetConfig_(
-      sheet
-    );
-
-
-  const deliveryText =
-    getDeliveryTermsText_(
-      sheet
-    );
-
-
-  const decisionText =
-    getDeliveryDecisionSummary_(
-      config
-    );
-
-
+function renderDeliveryQuotesDisplay_(sheet, config, layout, map, force) {
+  const start = layout.avgRow + 2;
+  const first = 9; // A:H принадлежат карточке заказа.
+  const last = sheet.getRange(map.markup + '1').getColumn();
+  const width = last - first + 1;
+  if (width < 7) return;
+  const groups = width === 7 ? [2,2,1,2] : [3,2,2,width-7];
+  const offsets = [0,groups[0],groups[0]+groups[1],groups[0]+groups[1]+groups[2]];
   let logisticsText = '';
-
-
-  if (
-    typeof getLogisticsSummaryText_ ===
-    'function'
-  ) {
-    try {
-      logisticsText =
-        getLogisticsSummaryText_(
-          sheet
-        );
-    } catch (error) {
-      logisticsText = '';
+  try { if (typeof getLogisticsSummaryText_ === 'function') logisticsText = getLogisticsSummaryText_(sheet); } catch (e) {}
+  const rows = buildDeliveryQuotesDisplayPlan_(config, getDeliveryTermsText_(sheet), logisticsText);
+  // Узнаём предыдущий размер блока по последней секции. Это работает и после
+  // сдвига товарных строк, и если карточка заказа очистила первые 44 строки.
+  const oldLast = Math.max(start, sheet.getLastRow());
+  const prior = sheet.getRange(start, first, oldLast-start+1, 1).getValues();
+  let oldCount = 0;
+  for (let i=0; i<prior.length; i++) {
+    if (prior[i][0] === 'ПАРАМЕТРЫ ГРУЗА') { oldCount = i+2; break; }
+  }
+  const needed = start + Math.max(rows.length, oldCount) - 1;
+  if (sheet.getMaxRows() < needed) sheet.insertRowsAfter(sheet.getMaxRows(), needed-sheet.getMaxRows());
+  // Матрица содержит только данные из config. Строки, начинающиеся с '=' — текст,
+  // а не формулы, даже если менеджер вставил такое название или комментарий.
+  const matrix = rows.map(r => {
+    const v = Array(width).fill('');
+    r.values.forEach((value,i) => { v[r.kind==='total' && i===1 ? offsets[2] : offsets[i]] = value; });
+    return v;
+  });
+  const target = sheet.getRange(start, first, rows.length, width);
+  // Частые onEdit по товарам не должны каждый раз перерисовывать весь блок.
+  // Проверяем содержимое, а не новый постоянный флаг расчётного режима.
+  if (!force && oldCount === rows.length &&
+      sheet.getRange(start,first).getBackground().toLowerCase() === '#eeece1') {
+    const actual = target.getValues();
+    const same = matrix.every((line,i) => line.every((value,j) => actual[i][j] === value));
+    if (same) return;
+    // Если изменились только параметры груза, обновляем одну ячейку.
+    const sameExceptCargo = matrix.slice(0,-1).every((line,i) => line.every((value,j) => actual[i][j] === value));
+    if (sameExceptCargo) {
+      sheet.getRange(start+rows.length-1,first).setValue(deliveryDisplayLiteral_(logisticsText || 'Параметры груза пока недоступны.'));
+      adjustDeliveryDisplayRowHeight_(sheet,start+rows.length-1,first,[width],[logisticsText]);
+      return;
     }
   }
-
-
-  try {
-    sheet
-      .getRange(
-        'H2:K2'
-      )
-      .breakApart();
-  } catch (error) {}
-
-
-  try {
-    sheet
-      .getRange(
-        'H3:K3'
-      )
-      .breakApart();
-  } catch (error) {}
-
-
-  sheet
-    .getRange(
-      'H2:K2'
-    )
-    .merge();
-
-
-  sheet
-    .getRange(
-      'H2'
-    )
-    .setValue(
-      'ДОСТАВКА И ЛОГИСТИКА'
-    )
-    .setFontWeight(
-      'bold'
-    )
-    .setFontSize(
-      9
-    )
-    .setHorizontalAlignment(
-      'left'
-    )
-    .setVerticalAlignment(
-      'middle'
-    );
-
-
-  sheet
-    .getRange(
-      'H3:K3'
-    )
-    .merge();
-
-
-  const lines = [
-    deliveryText,
-    'В расчёт: ' +
-      decisionText
-  ];
-
-
-  if (logisticsText) {
-    lines.push(
-      logisticsText
-    );
+  const clearCount = Math.max(rows.length,oldCount);
+  const block = sheet.getRange(start,first,clearCount,width);
+  // Не разрываем старые объединения, заходящие в левую карточку заказа.
+  // При миграции такой карточки сначала штатно обновляем параметры заказа.
+  if (block.getMergedRanges().some(r=>r.getColumn()<first || r.getLastColumn()>last)) {
+    if (typeof updateOrderMetaDisplay_ === 'function' && !force) {
+      updateOrderMetaDisplay_(sheet);
+      return;
+    }
+    throw new Error('Обнови параметры заказа, чтобы освободить место для блока логистики.');
   }
+  // За пределами прежней служебной области не затираем посторонние записи.
+  const protectedFrom = Math.max(44,oldCount);
+  if (clearCount > protectedFrom) {
+    const extra = sheet.getRange(start+protectedFrom,first,clearCount-protectedFrom,width);
+    if (extra.getValues().some(r=>r.some(v=>v!=='')) || extra.getFormulas().some(r=>r.some(Boolean))) {
+      throw new Error('Справа ниже параметров заказа заняты ячейки. Освободи место для таблицы логистов.');
+    }
+  }
+  block.breakApart().clearContent().clearFormat();
+  target.setNumberFormat('General').setFontFamily('Times New Roman').setFontSize(9)
+    .setFontColor('#000000').setFontWeight('normal').setFontStyle('normal')
+    .setBackground('#ffffff').setWrap(true).setVerticalAlignment('middle')
+    .setHorizontalAlignment('left');
+  target.setValues(matrix.map(line=>line.map(deliveryDisplayLiteral_)));
+  const quoteRowCount = rows.filter(r=>r.kind==='quote').length;
+  const gridRows = 1 + quoteRowCount;
+  groups.forEach((g,j)=>{if(g>1)sheet.getRange(start+1,first+offsets[j],gridRows,g).mergeAcross();});
+  const colWidths = Array.from({length:width},(_,j)=>sheet.getColumnWidth(first+j));
+  rows.forEach((r,i)=>{
+    const row = start+i;
+    const line = sheet.getRange(row,first,1,width);
+    if (r.kind==='header' || r.kind==='quote') {
+      if (r.kind==='header') line.setBackground('#eeece1').setFontWeight('bold').setHorizontalAlignment('center');
+      else {
+        // Палитра тендерного шаблона: красный перевозчик, зелёная сумма.
+        sheet.getRange(row,first,1,groups[0]).setFontColor('#ff0000');
+        const tariffCell = sheet.getRange(row,first+offsets[1],1,groups[1]);
+        tariffCell.setBackground('#92d050');
+        if (typeof r.values[1]==='number') tariffCell.setNumberFormat('#,##0.00').setHorizontalAlignment('right');
+        if (r.selected) line.setFontWeight('bold');
+      }
+      adjustDeliveryDisplayRowHeight_(sheet,row,first,groups,r.values,undefined,colWidths);
+    } else if (r.kind==='total') {
+      const half = offsets[2];
+      sheet.getRange(row,first,1,half).merge();
+      sheet.getRange(row,first+half,1,width-half).merge().setNumberFormat('#,##0.00').setHorizontalAlignment('right');
+      line.setBackground('#f89f56').setFontWeight('bold');
+      adjustDeliveryDisplayRowHeight_(sheet,row,first,[half,width-half],r.values,undefined,colWidths);
+    } else {
+      line.merge();
+      if (r.kind==='title') line.setBackground('#eeece1').setFontSize(11).setFontWeight('bold').setHorizontalAlignment('center');
+      if (r.kind==='section') line.setBackground('#eeece1').setFontWeight('bold').setHorizontalAlignment('center');
+      adjustDeliveryDisplayRowHeight_(sheet,row,first,[width],r.values,r.kind==='title'?26:22,colWidths);
+    }
+    line.setBorder(true,true,true,true,true,false,'#000000',SpreadsheetApp.BorderStyle.SOLID);
+  });
+}
 
+function deliveryDisplayLiteral_(v) {
+  return typeof v === 'string' && v.startsWith('=') ? "'"+v : v;
+}
 
-  sheet
-    .getRange(
-      'H3'
-    )
-    .setValue(
-      lines.join(
-        '\n'
-      )
-    )
-    .setFontSize(
-      8
-    )
-    .setWrap(
-      true
-    )
-    .setHorizontalAlignment(
-      'left'
-    )
-    .setVerticalAlignment(
-      'middle'
-    );
-
-
-  sheet
-    .getRange(
-      'H2:K3'
-    )
-    .setBorder(
-      true,
-      true,
-      true,
-      true,
-      false,
-      false
-    );
-
-
-  sheet.setRowHeight(
-    2,
-    22
-  );
-
-
-  sheet.setRowHeight(
-    3,
-    106
-  );
+function adjustDeliveryDisplayRowHeight_(sheet,row,first,groups,values,minimum,colWidths) {
+  let col=first;
+  let maxLines=1;
+  groups.forEach((g,i)=>{
+    let pixels=0;
+    for (let j=0;j<g;j++) pixels+=(colWidths?colWidths[col+j-first]:sheet.getColumnWidth(col+j));
+    col+=g;
+    const chars=Math.max(8,Math.floor((pixels-12)/7));
+    const lines=String(values[i]==null?'':values[i]).split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(s.length/chars)),0);
+    maxLines=Math.max(maxLines,lines);
+  });
+  const height=Math.min(400,Math.max(minimum||26,maxLines*15+10));
+  // Высоты общие с левой карточкой заказа: никогда не уменьшаем её строки.
+  if (sheet.getRowHeight(row)<height) sheet.setRowHeight(row,height);
 }
 
 
@@ -3265,7 +3368,7 @@ function refreshDeliveryTermsDisplay() {
 
 
   updateDeliveryTermsDisplay_(
-    sheet
+    sheet, true
   );
 
 
@@ -3397,6 +3500,7 @@ function validateDeliveryTerms_(
 
 
   if (
+    Number(terms.version) !== 2 &&
     terms.type ===
     DELIVERY_TERMS_CFG.TYPE_TO_TK &&
     !terms.address
@@ -3410,7 +3514,8 @@ function validateDeliveryTerms_(
   if (
     terms.type ===
     DELIVERY_TERMS_CFG.TYPE_BY_TK &&
-    !terms.destination
+    !terms.destination &&
+    !(Number(terms.version) === 2 && terms.city)
   ) {
     throw new Error(
       'Укажи пункт или адрес назначения.'
@@ -3507,4 +3612,34 @@ function formatDeliveryTermsMoney_(
       /\B(?=(\d{3})+(?!\d))/g,
       ' '
     );
+}
+
+
+// Единый текст для предпросмотра, КП, ТКП и счёта. Не участвует в расчёте ренты.
+function buildDeliveryTermsV2Text_(terms, pickupAddress) {
+  const clean = v => String(v == null ? '' : v).trim();
+  const finish = v => /[.!?]$/.test(v) ? v : v + '.';
+  const type = clean(terms.type);
+  const address = clean(terms.address);
+  const city = clean(terms.city);
+  const destination = clean(terms.destination);
+  const name = clean(terms.tkName);
+  const place = [city, destination].filter(Boolean).join(', ');
+  // Existing free-text addresses can already contain the carrier name.
+  const hasName = (type === 'TO_TK' ? address : place).toLowerCase().includes(name.toLowerCase());
+  const carrier = name && !hasName ? ' «' + name + '»' : '';
+  if (type === 'PICKUP') return finish('Самовывоз со склада Поставщика по адресу: ' + pickupAddress);
+  if (type === 'MOSCOW') return finish('Доставка силами Поставщика' + (address ? ' по адресу: ' + address : ''));
+  if (type === 'TO_TK') return finish('Бесплатная доставка силами Поставщика до терминала транспортной компании' + carrier + (address ? ' по адресу: ' + address : ''));
+  if (type === 'BY_TK') {
+    let text = 'Отправка транспортной компанией' + carrier;
+    if (terms.receiving === 'TERMINAL') text += ' до терминала ТК' + (place ? ': ' + place : '');
+    else if (terms.receiving === 'DOOR') text += ' до адреса получателя' + (place ? ': ' + place : '');
+    else if (place) text += ' до ' + place;
+    text = finish(text);
+    if (terms.payer === 'BUYER') text += ' Перевозка за счёт Покупателя.';
+    if (terms.payer === 'SELLER') text += ' Перевозка за счёт Поставщика.';
+    return text;
+  }
+  return 'Условия доставки не заданы.';
 }

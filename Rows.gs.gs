@@ -375,6 +375,19 @@ function addMultipleProductRows() {
     sheet
   );
 
+  // Только обновление отображения логистики после сдвига товарных строк.
+  // Не запускаем повторное распределение доставки и не пересчитываем цены.
+  if (typeof updateDeliveryTermsDisplay_ === 'function') {
+    try {
+      updateDeliveryTermsDisplay_(sheet);
+    } catch (error) {
+      SpreadsheetApp.getActiveSpreadsheet().toast(
+        'Не удалось обновить отображение логистики: ' + error.message,
+        'ЛОГИСТИКА', 6
+      );
+    }
+  }
+
 
   sheet.setActiveRange(
     sheet.getRange(
@@ -459,6 +472,19 @@ function addProductRow() {
   refreshCalculationTotals_(
     sheet
   );
+
+  // Только обновление отображения логистики после сдвига товарных строк.
+  // Не запускаем повторное распределение доставки и не пересчитываем цены.
+  if (typeof updateDeliveryTermsDisplay_ === 'function') {
+    try {
+      updateDeliveryTermsDisplay_(sheet);
+    } catch (error) {
+      SpreadsheetApp.getActiveSpreadsheet().toast(
+        'Не удалось обновить отображение логистики: ' + error.message,
+        'ЛОГИСТИКА', 6
+      );
+    }
+  }
 
 
   sheet.setActiveRange(
@@ -559,4 +585,17 @@ function deleteProductRow() {
   refreshCalculationTotals_(
     sheet
   );
+
+  // Только обновление отображения логистики после сдвига товарных строк.
+  // Не запускаем повторное распределение доставки и не пересчитываем цены.
+  if (typeof updateDeliveryTermsDisplay_ === 'function') {
+    try {
+      updateDeliveryTermsDisplay_(sheet);
+    } catch (error) {
+      SpreadsheetApp.getActiveSpreadsheet().toast(
+        'Не удалось обновить отображение логистики: ' + error.message,
+        'ЛОГИСТИКА', 6
+      );
+    }
+  }
 }
